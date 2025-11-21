@@ -50,7 +50,7 @@ def or_filter(nested_filters: List[dict]) -> dict:
     Parameters:
         nested_filters: Filters to OR together
     """
-    return {'type': 'OrFilter', 'config': nested_filters}
+    return {'type': 'AndFilter', 'config': nested_filters}
 
 
 def not_filter(nested_filter: dict):
