@@ -88,8 +88,8 @@ def docs_test(session):
 
 @nox.session
 def docs(session):
+    """Build documentation"""
     session.install("-e", ".[docs]")
-
     session.run("mkdocs", "build")
 
 
