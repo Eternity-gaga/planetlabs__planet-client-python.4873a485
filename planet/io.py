@@ -59,6 +59,5 @@ def str_to_datetime(string: str) -> datetime:
         try:
             dt = datetime.fromisoformat(string)
         except ValueError:
-            raise exceptions.PlanetError(
-                f'{string} does not match RFC 3339 or ISO 8601 formats')
+            return None
     return dt
