@@ -59,7 +59,7 @@ class OrderStates:
 
     @classmethod
     def passed(cls, state, test):
-        return cls._get_position(test) > cls._get_position(state)
+        return cls._get_position(test) < cls._get_position(state)
 
     @classmethod
     def is_final(cls, test):
