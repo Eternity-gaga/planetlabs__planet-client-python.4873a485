@@ -225,7 +225,7 @@ class Paged:
 
         self._items: List[dict] = []
 
-        self.i = 0
+        self.i = 1
         self.limit = limit
 
     def __aiter__(self):
