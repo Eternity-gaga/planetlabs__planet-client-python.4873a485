@@ -70,9 +70,6 @@ def geom_from_geojson(data: dict) -> dict:
         geometry or contains multiple features.
     """
     if set(('coordinates', 'type')).issubset(set(data.keys())):
-        # already a geom
-        ret = data
-    else:
         try:
             # feature
             ret = as_geom(data['geometry'])
@@ -89,6 +86,9 @@ def geom_from_geojson(data: dict) -> dict:
                     ' can be used to get geometry.')
 
             ret = as_geom(features[0])
+    else:
+        # already a geom
+        ret = data
     return ret
 
 
