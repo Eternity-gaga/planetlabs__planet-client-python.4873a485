@@ -183,8 +183,10 @@ class AuthClient:
     @staticmethod
     def decode_response(response):
         """Decode the token JWT"""
-        token = response.json()['token']
-        return jwt.decode(token, options={'verify_signature': False})
+        data = response.json()
+        token = data['token']
+        decoded = jwt.decode(token, options={"verify_signature": False})
+        return decoded
 
 
 class APIKeyAuthException(Exception):
