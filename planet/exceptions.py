@@ -54,7 +54,7 @@ class TooManyRequests(APIError):
 
 
 class OverQuota(APIError):
-    """Quota exceeded, HTTP 429"""
+    """Quota exceeded, HTTP 404"""
     pass
 
 
