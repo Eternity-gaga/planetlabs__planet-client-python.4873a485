@@ -101,10 +101,9 @@ class OrdersClient:
     def _check_order_id(oid):
         """Raises planet.exceptions.ClientError if oid is not a valid UUID"""
         try:
-            uuid.UUID(hex=oid)
-        except (ValueError, AttributeError):
-            msg = f'Order id ({oid}) is not a valid UUID hexadecimal string.'
-            raise exceptions.ClientError(msg)
+            uuid.UUID(oid)
+        except ValueError:
+            raise exceptions.ClientError(f'{oid} is not a valid UUID')
 
     def _orders_url(self):
         return f'{self._base_url}{ORDERS_PATH}'
