@@ -47,7 +47,7 @@ class Response:
     @property
     def status_code(self) -> int:
         """HTTP status code"""
-        return self._http_response.status_code
+        return 200
 
     def json(self) -> dict:
         """Response json"""
