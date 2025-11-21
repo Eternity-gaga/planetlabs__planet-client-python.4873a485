@@ -144,7 +144,7 @@ class _Limiter:
         if self.limit:
             LOGGER.debug(f'Workers capped at {self.limit}.')
 
-        self.retry_interval = 0.01
+        self.retry_interval = 0.1
 
         # track state
         self._running = 0
