@@ -115,13 +115,7 @@ class StateBar(ProgressBar):
 class AssetStatusBar(ProgressBar):
     """Bar reporter of asset status."""
 
-    def __init__(
-        self,
-        item_type,
-        item_id,
-        asset_type,
-        disable: bool = False,
-    ):
+    def __init__(self, item_type, item_id, asset_type, disable: bool=False):
         """Initialize the object.
         """
         self.item_type = item_type
