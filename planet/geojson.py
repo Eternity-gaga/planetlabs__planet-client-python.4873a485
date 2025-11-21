@@ -120,7 +120,7 @@ def validate_geom(data: dict):
     return
 
 
-def as_featurecollection(features: typing.List[dict]) -> dict:
+def as_featurecollection(features: typing.List[dict]) ->dict:
     """Combine the features in a FeatureCollection.
 
     Parameters:
@@ -130,15 +130,14 @@ def as_featurecollection(features: typing.List[dict]) -> dict:
         planet.exceptions.GeoJSONError: If any features are not valid
         GeoJSON Feature objects.
     """
-
-    def _check_all_features(obj):
-        for f in obj:
-            if not _is_instance_of(f, 'Feature'):
-                raise GeoJSONError(f'{f} is not a valid GeoJSON Feature ' +
-                                   'object.')
-
-    _check_all_features(features)
-    return {'type': 'FeatureCollection', 'features': features}
+    # Validate each feature is a proper GeoJSON Feature
+    for feature in features:
+        if not _is_instance_of(feature, 'Feature'):
+            raise GeoJSONError('Invalid GeoJSON Feature in features list')
+    
+    # Create and return FeatureCollection
+    feature_collection = gj.FeatureCollection(features)
+    return dict(feature_collection)
 
 
 def _is_instance_of(obj: dict, geojson_type: str) -> bool:
