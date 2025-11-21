@@ -78,7 +78,7 @@ class StateBar(ProgressBar):
         self.bar = tqdm(
             bar_format="{elapsed} - {desc} - {postfix[0]}: {postfix[1]}",
             desc=self.desc,
-            postfix=["state", self.state],
+            postfix=["state", self.desc],
             disable=self.disable)
 
     @property
