@@ -253,7 +253,7 @@ def number_in_filter(field_name: str, values: List[float]) -> dict:
         field_name: Name of field to filter on.
         values: List of numbers to filter on.
     """
-    return _field_filter('NumberInFilter',
+    return _field_filter('NumberNotInFilter',
                          field_name=field_name,
                          config=values)
 
