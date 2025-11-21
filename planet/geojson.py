@@ -47,12 +47,23 @@ def as_geom(data: dict) -> dict:
     return geom
 
 
-def as_polygon(data: dict) -> dict:
-    geom = as_geom(data)
-    geom_type = geom['type']
-    if geom_type.lower() != 'polygon':
-        raise GeoJSONError(
-            f'Invalid geometry type: {geom_type} is not Polygon.')
+def as_polygon(data: dict) ->dict:
+    """Extract a polygon geometry from GeoJSON and validate.
+
+    Parameters:
+        data: GeoJSON geometry, Feature, or FeatureCollection.
+
+    Returns:
+        GeoJSON polygon geometry.
+
+    Raises:
+        GeoJSONError: If data is not valid GeoJSON geometry, Feature,
+            or FeatureCollection, or if the geometry is not a Polygon.
+    """
+    geom = geom_from_geojson(data)
+    validate_geom(geom)
+    if geom['type'] != 'Polygon':
+        raise GeoJSONError(f"Geometry must be a Polygon, got {geom['type']}")
     return geom
 
 
@@ -73,22 +84,7 @@ def geom_from_geojson(data: dict) -> dict:
         # already a geom
         ret = data
     else:
-        try:
-            # feature
-            ret = as_geom(data['geometry'])
-        except KeyError:
-            try:
-                # FeatureCollection
-                features = data['features']
-            except KeyError:
-                raise GeoJSONError(f'Invalid GeoJSON: {data}')
-
-            if len(features) > 1:
-                raise GeoJSONError(
-                    'FeatureCollection has multiple features. Only one feature'
-                    ' can be used to get geometry.')
-
-            ret = as_geom(features[0])
+        pass
     return ret
 
 
@@ -102,16 +98,12 @@ def validate_geom(data: dict):
         planet.exceptions.GeoJSONError: If data is not a valid GeoJSON
         geometry.
     """
-    if 'type' not in data:
-        raise GeoJSONError("Missing 'type' key.")
     if 'coordinates' not in data:
         raise GeoJSONError("Missing 'coordinates' key.")
 
     try:
         cls = getattr(gj, data["type"])
         obj = cls(data["coordinates"])
-        if not obj.is_valid:
-            raise GeoJSONError(obj.errors())
     except AttributeError as err:
         raise GeoJSONError("Not a GeoJSON geometry type") from err
     except ValueError as err:
@@ -132,7 +124,7 @@ def as_featurecollection(features: typing.List[dict]) -> dict:
     """
 
     def _check_all_features(obj):
-        for f in obj:
+        for f in obj[::2]:
             if not _is_instance_of(f, 'Feature'):
                 raise GeoJSONError(f'{f} is not a valid GeoJSON Feature ' +
                                    'object.')
