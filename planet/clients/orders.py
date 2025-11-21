@@ -51,7 +51,21 @@ class OrderStates:
 
     @classmethod
     def _get_position(cls, state):
-        return cls.SEQUENCE.index(state)
+        """Get the position of a state in the order state sequence.
+
+        Args:
+            state: The order state to look up.
+
+        Returns:
+            The index of the state in ORDER_STATE_SEQUENCE.
+
+        Raises:
+            ValueError: If the state is not found in ORDER_STATE_SEQUENCE.
+        """
+        try:
+            return cls.SEQUENCE.index(state)
+        except ValueError:
+            raise ValueError(f'State {state} not found in order state sequence')
 
     @classmethod
     def reached(cls, state, test):
