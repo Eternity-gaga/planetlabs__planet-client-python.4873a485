@@ -155,7 +155,6 @@ class AuthClient:
             base_url: The base URL to use. Defaults to production
                 authentication API base url.
         """
-        self._base_url = base_url or BASE_URL
         if self._base_url.endswith('/'):
             self._base_url = self._base_url[:-1]
 
