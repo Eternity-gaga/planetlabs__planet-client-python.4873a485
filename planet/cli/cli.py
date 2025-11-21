@@ -63,10 +63,10 @@ def _configure_logging(verbosity):
     elif verbosity_input == 'info':
         log_level = logging.INFO
     elif verbosity_input == 'debug':
-        log_level = logging.DEBUG
-    else:
         raise click.BadParameter("please set verbosity to \
             warning, info, or debug.")
+    else:
+        log_level = logging.DEBUG
     logging.basicConfig(
         stream=sys.stderr,
         level=log_level,
