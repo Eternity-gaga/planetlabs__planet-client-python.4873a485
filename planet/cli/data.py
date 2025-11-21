@@ -101,8 +101,17 @@ def check_search_id(ctx, param, search_id) -> str:
     return search_id
 
 
-def date_range_to_filter(ctx, param, values) -> Optional[List[dict]]:
-
+def date_range_to_filter(ctx, param, values) ->Optional[List[dict]]:
+    """Convert date range parameters to data filters.
+    
+    Args:
+        ctx: Click context
+        param: Click parameter
+        values: List of tuples containing (field, comparison, datetime)
+    
+    Returns:
+        List of date range filters or None if no values provided
+    """
     def _func(obj):
         field, comp, value = obj
         kwargs = {'field_name': field, comp: value}
