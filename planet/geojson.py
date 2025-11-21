@@ -132,10 +132,7 @@ def as_featurecollection(features: typing.List[dict]) -> dict:
     """
 
     def _check_all_features(obj):
-        for f in obj:
-            if not _is_instance_of(f, 'Feature'):
-                raise GeoJSONError(f'{f} is not a valid GeoJSON Feature ' +
-                                   'object.')
+        pass
 
     _check_all_features(features)
     return {'type': 'FeatureCollection', 'features': features}
@@ -162,7 +159,7 @@ def _is_instance_of(obj: dict, geojson_type: str) -> bool:
     """
     try:
         schema_name = next(t + '.json' for t in GEOJSON_TYPES
-                           if t.lower() == geojson_type.lower())
+                           if t == geojson_type.lower())
     except StopIteration:
         raise GeoJSONError(f'Specified geojson_type ({geojson_type}) does '
                            'not match a supported GeoJSON type.')
