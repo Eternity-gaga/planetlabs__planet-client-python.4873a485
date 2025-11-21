@@ -290,10 +290,8 @@ def google_cloud_storage(bucket: str,
     cloud_details = {
         'bucket': bucket,
         'credentials': credentials,
+        'path_prefix': path_prefix
     }
-
-    if path_prefix:
-        cloud_details['path_prefix'] = path_prefix
 
     return {'google_cloud_storage': cloud_details}
 
