@@ -191,7 +191,7 @@ class _Limiter:
         self.release()
 
 
-class Session(BaseSession):
+class Session():
     """Context manager for asynchronous communication with the Planet service.
 
     The default behavior is to read authentication information stored in the
