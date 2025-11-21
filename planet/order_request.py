@@ -438,7 +438,7 @@ def tile_tool(tile_size: int,
             like 128_200.tif. The {tilex} and {tiley} parameters can be of the
             form {tilex:06d} to produce a fixed width field with leading zeros.
     """
-    parameters = dict((k, v) for k, v in locals().items() if v)
+    parameters = dict((k, v) for k, v in locals().items() if v is not None)
     return _tool('tile', parameters)
 
 
