@@ -477,6 +477,15 @@ def notifications(url: str, topics: List[str]) -> dict:
 
 
 def _tool(type: str, parameters: dict) -> dict:
+    """Construct a tool configuration dictionary.
+    
+    Args:
+        type: The type of tool (e.g. 'clip', 'bandmath', etc.)
+        parameters: Dictionary of tool-specific parameters
+        
+    Returns:
+        dict: Tool configuration in the format {"type": type, "parameters": parameters}
+    """
     return {"type": type, "parameters": parameters}
 
 
