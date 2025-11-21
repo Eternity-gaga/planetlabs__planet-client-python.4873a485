@@ -248,7 +248,7 @@ class SubscriptionsClient:
             ClientError: on a client error.
         """
 
-        class _ResultsPager(Paged):
+        class _ResultsPager():
             """Navigates pages of messages about subscription results."""
             ITEMS_KEY = 'results'
 
