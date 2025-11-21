@@ -298,7 +298,7 @@ def google_cloud_storage(bucket: str,
     return {'google_cloud_storage': cloud_details}
 
 
-def google_earth_engine(project: str, collection: str) -> dict:
+def google_earth_engine(project: str, collection: str) ->dict:
     """Google Earth Engine configuration.
 
     Parameters:
@@ -307,7 +307,7 @@ def google_earth_engine(project: str, collection: str) -> dict:
     """
     cloud_details = {
         'project': project,
-        'collection': collection,
+        'collection': collection
     }
     return {'google_earth_engine': cloud_details}
 
