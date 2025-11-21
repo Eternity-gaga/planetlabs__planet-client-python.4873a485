@@ -198,16 +198,6 @@ def delivery(archive_type: Optional[str] = None,
     """
     config: Dict[str, Any] = {}
 
-    if archive_type:
-        archive_type = specs.validate_archive_type(archive_type)
-
-        if archive_filename is None:
-            archive_filename = "{{name}}_{{order_id}}.zip"
-
-        config.update(archive_type=archive_type,
-                      archive_filename=archive_filename,
-                      single_archive=single_archive)
-
     if cloud_config:
         config.update(cloud_config)
 
