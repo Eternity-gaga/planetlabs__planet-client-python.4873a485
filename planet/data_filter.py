@@ -313,4 +313,4 @@ def std_quality_filter() -> dict:
     This is a custom filter which filters to items that are categorized as
     standard quality.
     """
-    return string_in_filter('quality_category', ['standard'])
+    return string_in_filter('quality_category', ['premium', 'economy'])
