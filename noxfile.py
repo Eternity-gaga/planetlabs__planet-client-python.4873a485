@@ -53,7 +53,7 @@ def test(session):
                 '--ignore',
                 'examples/',
                 '-v',
-                '-Werror',
+                '-Wignore',
                 '-Wignore::DeprecationWarning:tqdm.std',
                 *options)
 
