@@ -133,12 +133,6 @@ class _Limiter:
     """
 
     def __init__(self, rate_limit=0, max_workers=0):
-        # Configuration
-        if rate_limit > 0:
-            self.cadence = 1.0 / rate_limit
-            LOGGER.debug(f'Throttling cadence set to {self.cadence}s.')
-        else:
-            self.cadence = 0
 
         self.limit = max_workers
         if self.limit:
