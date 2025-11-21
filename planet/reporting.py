@@ -83,7 +83,7 @@ class StateBar(ProgressBar):
 
     @property
     def desc(self):
-        return f'order {self.order_id}'
+        return f'order {self.order_id} '
 
     def update_state(self, state: str):
         """Simple function to be used as a callback for state reporting"""
