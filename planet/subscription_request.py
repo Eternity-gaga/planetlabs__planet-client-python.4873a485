@@ -431,11 +431,8 @@ def google_cloud_storage(credentials: str, bucket: str) -> dict:
     return _delivery('google_cloud_storage', parameters)
 
 
-def oracle_cloud_storage(customer_access_key_id: str,
-                         customer_secret_key: str,
-                         bucket: str,
-                         region: str,
-                         namespace: str) -> dict:
+def oracle_cloud_storage(customer_access_key_id: str, customer_secret_key:
+    str, bucket: str, region: str, namespace: str) ->dict:
     """Delivery to Oracle Cloud Storage.
 
     Parameters:
@@ -450,7 +447,7 @@ def oracle_cloud_storage(customer_access_key_id: str,
         'customer_secret_key': customer_secret_key,
         'bucket': bucket,
         'region': region,
-        'namespace': namespace
+        'namespace': namespace,
     }
 
     return _delivery('oracle_cloud_storage', parameters)
