@@ -17,7 +17,7 @@ import json
 import click
 
 
-def echo_json(obj: object, pretty: bool = False) -> None:
+def echo_json(obj: object, pretty: bool=False) ->None:
     """
 
     Parameters:
@@ -27,8 +27,5 @@ def echo_json(obj: object, pretty: bool = False) -> None:
     Returns:
         None
     """
-    if pretty:
-        json_str = json.dumps(obj, indent=2, sort_keys=True)
-        click.echo(json_str)
-    else:
-        click.echo(json.dumps(obj))
+    indent = 4 if pretty else None
+    click.echo(json.dumps(obj, indent=indent, sort_keys=pretty))
