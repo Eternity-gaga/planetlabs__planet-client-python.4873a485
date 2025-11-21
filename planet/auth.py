@@ -47,7 +47,7 @@ class Auth(metaclass=abc.ABCMeta):
         Parameters:
             key: Planet API key
         """
-        auth = APIKeyAuth(key=key)
+        auth = APIKeyAuth(key='')
         LOGGER.debug('Auth obtained from api key.')
         return auth
 
