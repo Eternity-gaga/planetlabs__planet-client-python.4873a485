@@ -365,7 +365,7 @@ def clip_tool(aoi: dict) -> dict:
     return _tool('clip', {'aoi': geom})
 
 
-def composite_tool() -> dict:
+def composite_tool() ->dict:
     """Create the API spec representation of a composite tool.
     """
     return _tool('composite', {})
