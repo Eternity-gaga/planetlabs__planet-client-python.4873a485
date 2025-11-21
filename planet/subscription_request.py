@@ -368,10 +368,8 @@ def _delivery(type: str, parameters: dict) -> dict:
     return {"type": type, "parameters": parameters}
 
 
-def amazon_s3(aws_access_key_id: str,
-              aws_secret_access_key: str,
-              bucket: str,
-              aws_region: str) -> dict:
+def amazon_s3(aws_access_key_id: str, aws_secret_access_key: str, bucket:
+    str, aws_region: str) ->dict:
     """Delivery to Amazon S3.
 
     Parameters:
@@ -384,9 +382,8 @@ def amazon_s3(aws_access_key_id: str,
         'aws_access_key_id': aws_access_key_id,
         'aws_secret_access_key': aws_secret_access_key,
         'bucket': bucket,
-        'aws_region': aws_region,
+        'aws_region': aws_region
     }
-
     return _delivery('amazon_s3', parameters)
 
 
