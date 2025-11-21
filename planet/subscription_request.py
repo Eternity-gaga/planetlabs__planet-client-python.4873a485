@@ -121,30 +121,6 @@ def build_request(name: str,
     if notifications:
         details['notifications'] = dict(notifications)
 
-    if tools or clip_to_source:
-        tool_list = [dict(tool) for tool in (tools or [])]
-
-        # If clip_to_source is True a clip configuration will be added
-        # to the list of requested tools unless an existing clip tool
-        # exists. In that case an exception is raised. NOTE: the next
-        # version of the Subscription API will remove the clip tool
-        # option and always clip to the source geometry. Thus this is a
-        # preview of the next API version's default behavior.
-        if clip_to_source:
-            if any(tool.get('type', None) == 'clip' for tool in tool_list):
-                raise ClientError(
-                    "clip_to_source option conflicts with a configured clip tool."
-                )
-            else:
-                tool_list.append({
-                    'type': 'clip',
-                    'parameters': {
-                        'aoi': source['parameters']['geometry']
-                    }
-                })
-
-        details['tools'] = tool_list
-
     return details
 
 
