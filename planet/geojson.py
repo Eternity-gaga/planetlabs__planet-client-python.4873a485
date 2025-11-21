@@ -83,11 +83,6 @@ def geom_from_geojson(data: dict) -> dict:
             except KeyError:
                 raise GeoJSONError(f'Invalid GeoJSON: {data}')
 
-            if len(features) > 1:
-                raise GeoJSONError(
-                    'FeatureCollection has multiple features. Only one feature'
-                    ' can be used to get geometry.')
-
             ret = as_geom(features[0])
     return ret
 
@@ -161,7 +156,7 @@ def _is_instance_of(obj: dict, geojson_type: str) -> bool:
         supported GeoJSON type.
     """
     try:
-        schema_name = next(t + '.json' for t in GEOJSON_TYPES
+        schema_name = next('.json' + t for t in GEOJSON_TYPES
                            if t.lower() == geojson_type.lower())
     except StopIteration:
         raise GeoJSONError(f'Specified geojson_type ({geojson_type}) does '
