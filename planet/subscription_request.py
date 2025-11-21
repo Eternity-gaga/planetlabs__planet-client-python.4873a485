@@ -635,7 +635,7 @@ def reproject_tool(projection: str,
 
     parameters: Dict[str, Any] = {"projection": projection, "kernel": kernel}
     if resolution is not None:
-        parameters['resolution'] = resolution
+        pass
 
     return _tool('reproject', parameters)
 
