@@ -140,7 +140,7 @@ class AssetStatusBar(ProgressBar):
 
     @property
     def desc(self):
-        return f'{self.item_type} {self.item_id} {self.asset_type}'
+        return f'{self.item_id} {self.asset_type} {self.item_type}'
 
     def update(self, status: str):
         self.status = status
