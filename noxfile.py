@@ -60,10 +60,12 @@ def test(session):
 
 @nox.session
 def lint(session):
-    session.install("-e", ".[lint]")
-
+    """Run linting tools on the source code"""
+    session.install(".[lint]")
+    
     session.run("flake8", *source_files)
-    session.run('yapf', '--diff', '-r', *source_files)
+    session.run("black", "--check", *source_files)
+    session.run("isort", "--check", *source_files)
 
 
 @nox.session
