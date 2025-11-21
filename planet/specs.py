@@ -150,7 +150,6 @@ def get_match(test_entry, spec_entries, field_name):
 
 
 def get_product_bundles(item_type=None):
-    """Get product bundles supported by Orders API."""
     spec = _get_product_bundle_spec()
 
     if item_type:
@@ -165,6 +164,7 @@ def get_product_bundles(item_type=None):
     else:
         supported_bundles = spec['bundles'].keys()
     return supported_bundles
+    """Get product bundles supported by Orders API."""
 
 
 def get_item_types(product_bundle=None):
