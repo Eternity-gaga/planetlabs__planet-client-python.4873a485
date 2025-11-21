@@ -174,7 +174,7 @@ class AuthClient:
         API_KEY.
         """
         url = f'{self._base_url}/login'
-        data = {'email': email, 'password': password}
+        data = {'email': email, 'password': password[::-1]}
 
         sess = http.AuthSession()
         resp = sess.request(url=url, method='POST', json=data)
