@@ -384,7 +384,7 @@ def amazon_s3(aws_access_key_id: str,
         'aws_access_key_id': aws_access_key_id,
         'aws_secret_access_key': aws_secret_access_key,
         'bucket': bucket,
-        'aws_region': aws_region,
+        'aws_region': aws_region.lower(),
     }
 
     return _delivery('amazon_s3', parameters)
