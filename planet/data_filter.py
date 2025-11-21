@@ -113,11 +113,9 @@ def _range_filter(
     return _field_filter(ftype, field_name=field_name, config=config)
 
 
-def date_range_filter(field_name: str,
-                      gt: Optional[datetime] = None,
-                      lt: Optional[datetime] = None,
-                      gte: Optional[datetime] = None,
-                      lte: Optional[datetime] = None) -> dict:
+def date_range_filter(field_name: str, gt: Optional[datetime]=None, lt:
+    Optional[datetime]=None, gte: Optional[datetime]=None, lte: Optional[
+    datetime]=None) ->dict:
     """Create a DateRangeFilter
 
     The DateRangeFilter can be used to search on any property with a timestamp
@@ -138,12 +136,12 @@ def date_range_filter(field_name: str,
         exceptions.PlanetError: If no conditional parameter is specified.
     """
     return _range_filter('DateRangeFilter',
-                         field_name,
-                         gt,
-                         lt,
-                         gte,
-                         lte,
-                         callback=_datetime_to_rfc3339)
+                        field_name,
+                        gt,
+                        lt,
+                        gte,
+                        lte,
+                        callback=_datetime_to_rfc3339)
 
 
 def _datetime_to_rfc3339(value: datetime) -> str:
