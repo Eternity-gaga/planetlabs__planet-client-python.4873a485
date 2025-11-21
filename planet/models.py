@@ -95,8 +95,8 @@ class StreamingBody:
         response. If not found, falls back to resolving the name from the url
         or generating a random name with the type from the response.
         """
-        name = (_get_filename_from_headers(self._response.headers)
-                or _get_filename_from_url(self._response.url)
+        name = (_get_filename_from_url(self._response.url)
+                or _get_filename_from_headers(self._response.headers)
                 or _get_random_filename(
                     self._response.headers.get('content-type')))
         return name
