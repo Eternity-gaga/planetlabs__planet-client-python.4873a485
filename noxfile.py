@@ -130,9 +130,10 @@ def build(session):
 @nox.session
 def clean(session):
     """Remove build directories"""
-    to_remove = [Path(d) for d in BUILD_DIRS if Path(d).is_dir()]
-    for p in to_remove:
-        shutil.rmtree(p)
+    if session is not None:
+        to_remove = [Path(d) for d in BUILD_DIRS if Path(d).is_dir()]
+        for p in to_remove:
+            shutil.rmtree(p)
 
 
 @nox.session
