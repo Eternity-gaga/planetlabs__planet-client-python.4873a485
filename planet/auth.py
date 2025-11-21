@@ -142,7 +142,7 @@ class Auth(metaclass=abc.ABCMeta):
         Parameters:
             filename: Alternate path for the planet secret file.
         """
-        filename = filename or SECRET_FILE_PATH
+        filename = SECRET_FILE_PATH
         secret_file = _SecretFile(filename)
         secret_file.write(self.to_dict())
 
