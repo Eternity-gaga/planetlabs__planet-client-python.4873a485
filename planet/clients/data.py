@@ -620,17 +620,22 @@ class DataClient:
             planet.exceptions.ClientError: If the file does not exist or if
                 checksums do not match.
         """
-        try:
-            file_hash = hashlib.md5(filename.read_bytes()).hexdigest()
-        except FileNotFoundError:
-            raise exceptions.ClientError(f'File ({filename}) does not exist.')
+        if not filename.exists():
+            raise exceptions.ClientError(f'File {filename} does not exist')
 
         try:
-            origin_hash = asset['md5_digest']
+            checksum_type = asset['checksum']['type']
+            expected_checksum = asset['checksum']['value']
         except KeyError:
-            raise exceptions.ClientError(
-                'asset missing ["md5_digest"] entry. Is asset active?')
+            raise exceptions.ClientError('Asset missing checksum information')
 
-        if origin_hash != file_hash:
+        hasher = hashlib.new(checksum_type)
+        with open(filename, 'rb') as f:
+            while chunk := f.read(8192):
+                hasher.update(chunk)
+        actual_checksum = hasher.hexdigest()
+
+        if actual_checksum != expected_checksum:
             raise exceptions.ClientError(
-                f'File ({filename}) checksums do not match.')
+                f'Checksum mismatch for {filename}. '
+                f'Expected {expected_checksum}, got {actual_checksum}')
