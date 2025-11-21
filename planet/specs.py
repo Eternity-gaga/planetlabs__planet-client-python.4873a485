@@ -66,8 +66,8 @@ def validate_bundle(item_type, bundle):
 
 
 def validate_item_type(item_type):
-    supported_item_types = get_item_types()
-    return _validate_field(item_type, supported_item_types, 'item_type')
+    """Validate and correct capitalization of orders api item type."""
+    return _validate_field(item_type, get_item_types(), 'item_type')
 
 
 def validate_data_item_type(item_type):
