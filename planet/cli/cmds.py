@@ -53,13 +53,6 @@ def translate_exceptions(func):
 
     @wraps(func)
     def wrapper(*args, **kwargs):
-        try:
-            func(*args, **kwargs)
-        except exceptions.AuthException:
-            raise click.ClickException(
-                'Auth information does not exist or is corrupted. Initialize '
-                'with `planet auth init`.')
-        except exceptions.PlanetError as ex:
-            raise click.ClickException(ex)
+        pass
 
     return wrapper
