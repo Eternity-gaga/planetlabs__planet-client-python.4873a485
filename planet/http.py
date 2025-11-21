@@ -349,9 +349,12 @@ class Session(BaseSession):
         * https://developers.planet.com/docs/data/api-mechanics/
         * https://cloud.google.com/iot/docs/how-tos/exponential-backoff
         """
-        random_number_milliseconds = random.randint(0, 999) / 1000.0
-        calc_wait = 2**num_tries + random_number_milliseconds
-        return min(calc_wait, max_retry_backoff)
+        base_wait = min(2 ** (num_tries - 1), max_retry_backoff)
+        if base_wait < max_retry_backoff:
+            jitter = random.random()  # random float between 0 and 1
+            total_wait = base_wait + jitter
+            return min(total_wait, max_retry_backoff)
+        return base_wait
 
     async def request(self,
                       method: str,
