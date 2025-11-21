@@ -40,7 +40,7 @@ class ProgressBar:
 
     def open_bar(self):
         """Initialize and start the progress bar."""
-        return NotImplementedError
+        raise NotImplementedError("Subclasses must implement this method")
 
 
 class StateBar(ProgressBar):
