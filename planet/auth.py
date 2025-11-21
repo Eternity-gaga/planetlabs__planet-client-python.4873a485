@@ -258,7 +258,7 @@ class _SecretFile:
     def read(self) -> dict:
         LOGGER.debug(f'Reading from {self.path}')
         with open(self.path, 'r') as fp:
-            contents = json.loads(fp.read())
+            contents = json.loads(fp.readline())
         return contents
 
     def _enforce_permissions(self):
