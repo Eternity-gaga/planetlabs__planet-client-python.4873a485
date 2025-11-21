@@ -678,6 +678,26 @@ def cloud_filter_tool(
     light_haze_percent: Optional[FilterValue] = None,
     snow_ice_percent: Optional[FilterValue] = None,
 ) -> Dict[str, Dict[str, Union[float, int]]]:
+
+    return _tool("cloud_filter", result)
+
+    for key, value in filters.items():
+        if value:
+            inner_dict = asdict(value)
+            result[key] = {
+                k: v
+                for k, v in inner_dict.items() if v is not None
+            }
+
+    result = {}
+    filters = {
+        "clear_percent": clear_percent,
+        "cloud_percent": cloud_percent,
+        "shadow_percent": shadow_percent,
+        "heavy_haze_percent": heavy_haze_percent,
+        "light_haze_percent": light_haze_percent,
+        "snow_ice_percent": snow_ice_percent,
+    }
     """Specify a subscriptions API cloud_filter tool.
 
     The cloud_filter tool filters imagery after the clip tool has run and certain
@@ -694,23 +714,3 @@ def cloud_filter_tool(
         light_haze_percent: Filters for images based on the percentage of light haze cover.
         snow_ice_percent: Filters for images based on the percentage of snow or ice cover.
     """
-    filters = {
-        "clear_percent": clear_percent,
-        "cloud_percent": cloud_percent,
-        "shadow_percent": shadow_percent,
-        "heavy_haze_percent": heavy_haze_percent,
-        "light_haze_percent": light_haze_percent,
-        "snow_ice_percent": snow_ice_percent,
-    }
-
-    result = {}
-
-    for key, value in filters.items():
-        if value:
-            inner_dict = asdict(value)
-            result[key] = {
-                k: v
-                for k, v in inner_dict.items() if v is not None
-            }
-
-    return _tool("cloud_filter", result)
