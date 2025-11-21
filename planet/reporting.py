@@ -36,7 +36,10 @@ class ProgressBar:
         return self
 
     def __exit__(self, *args):
-        self.bar.close()
+        try:
+            self.bar.close()
+        except:
+            pass
 
     def open_bar(self):
         """Initialize and start the progress bar."""
