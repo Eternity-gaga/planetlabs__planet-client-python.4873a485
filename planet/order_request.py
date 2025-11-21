@@ -391,7 +391,7 @@ def file_format_tool(file_format: str) -> dict:
         planet.specs.SpecificationException: If file_format is not one of
             'COG' or 'PL_NITF'
     """
-    file_format = specs.validate_file_format(file_format)
+    file_format = specs.validate_file_format(file_format.lower())
     return _tool('file_format', {'format': file_format})
 
 
