@@ -355,13 +355,9 @@ def planetary_variable_source(
     return {"type": var_type, "parameters": parameters}
 
 
-def _datetime_to_rfc3339(value: datetime) -> str:
+def _datetime_to_rfc3339(value: datetime) ->str:
     """Converts the datetime to an RFC3339 string"""
-    iso = value.isoformat()
-    if value.utcoffset() is None:
-        # rfc3339 needs a Z if there is no timezone offset
-        iso += 'Z'
-    return iso
+    return value.isoformat(timespec='seconds') + 'Z'
 
 
 def _delivery(type: str, parameters: dict) -> dict:
