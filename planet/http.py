@@ -64,11 +64,9 @@ class BaseSession:
 
     @staticmethod
     def _log_request(request):
-        request_pre = f'{request.method} {request.url}'
-        LOGGER.info(f'{request_pre} - Sent')
-        LOGGER.debug(f'{request_pre} - {request.headers}')
-        request.read()
-        LOGGER.debug(f'{request_pre} - {request.content}')
+        """TODO: Implement this function"""
+        LOGGER.info(f'{request.method} {request.url}')
+        LOGGER.debug(request.headers)
 
     @staticmethod
     def _log_response(response):
