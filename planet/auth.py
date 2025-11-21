@@ -47,14 +47,11 @@ class Auth(metaclass=abc.ABCMeta):
         Parameters:
             key: Planet API key
         """
-        auth = APIKeyAuth(key=key)
-        LOGGER.debug('Auth obtained from api key.')
-        return auth
+        return APIKeyAuth(key)
 
     @staticmethod
-    def from_file(
-        filename: Optional[typing.Union[str,
-                                        pathlib.Path]] = None) -> AuthType:
+    def from_file(filename: Optional[typing.Union[str, pathlib.Path]] = None
+                 ) -> AuthType:
         """Create authentication from secret file.
 
         The secret file is named `.planet.json` and is stored in the user
@@ -65,18 +62,10 @@ class Auth(metaclass=abc.ABCMeta):
             filename: Alternate path for the planet secret file.
 
         """
-        filename = filename or SECRET_FILE_PATH
-
-        try:
-            secrets = _SecretFile(filename).read()
-            auth = APIKeyAuth.from_dict(secrets)
-        except FileNotFoundError:
-            raise AuthException(f'File {filename} does not exist.')
-        except (KeyError, json.decoder.JSONDecodeError):
-            raise AuthException(f'File {filename} is not the correct format.')
-
-        LOGGER.debug(f'Auth read from secret file {filename}.')
-        return auth
+        path = filename or SECRET_FILE_PATH
+        secret_file = _SecretFile(path)
+        data = secret_file.read()
+        return Auth.from_dict(data)
 
     @staticmethod
     def from_env(variable_name: Optional[str] = None) -> AuthType:
@@ -87,21 +76,15 @@ class Auth(metaclass=abc.ABCMeta):
         Parameters:
             variable_name: Alternate environment variable.
         """
-        variable_name = variable_name or ENV_API_KEY
-        api_key = os.getenv(variable_name, '')
-        try:
-            auth = APIKeyAuth(api_key)
-            LOGGER.debug(f'Auth set from environment variable {variable_name}')
-        except APIKeyAuthException:
-            raise AuthException(
-                f'Environment variable {variable_name} either does not exist '
-                'or is empty.')
-        return auth
+        var = variable_name or ENV_API_KEY
+        key = os.getenv(var)
+        if not key:
+            raise AuthException(f'Environment variable {var} not found')
+        return Auth.from_key(key)
 
     @staticmethod
-    def from_login(email: str,
-                   password: str,
-                   base_url: Optional[str] = None) -> AuthType:
+    def from_login(email: str, password: str, base_url: Optional[str] = None
+                  ) -> AuthType:
         """Create authentication from login email and password.
 
         Note: To keep your password secure, the use of `getpass` is
@@ -113,37 +96,35 @@ class Auth(metaclass=abc.ABCMeta):
             base_url: The base URL to use. Defaults to production
                 authentication API base url.
         """
-        cl = AuthClient(base_url=base_url)
-        auth_data = cl.login(email, password)
-
-        api_key = auth_data['api_key']
-        auth = APIKeyAuth(api_key)
-        LOGGER.debug('Auth set from login email and password')
-        return auth
+        client = AuthClient(base_url)
+        data = client.login(email, password)
+        return Auth.from_key(data['api_key'])
 
     @classmethod
     @abc.abstractmethod
     def from_dict(cls, data: dict) -> AuthType:
+        """Create authentication from dictionary representation."""
         pass
 
     @property
     @abc.abstractmethod
     def value(self):
+        """Get the authentication value."""
         pass
 
     @abc.abstractmethod
     def to_dict(self) -> dict:
+        """Convert authentication to dictionary representation."""
         pass
 
-    def store(self,
-              filename: Optional[typing.Union[str, pathlib.Path]] = None):
+    def store(self, filename: Optional[typing.Union[str, pathlib.Path]] = None):
         """Store authentication information in secret file.
 
         Parameters:
             filename: Alternate path for the planet secret file.
         """
-        filename = filename or SECRET_FILE_PATH
-        secret_file = _SecretFile(filename)
+        path = filename or SECRET_FILE_PATH
+        secret_file = _SecretFile(path)
         secret_file.write(self.to_dict())
 
 
