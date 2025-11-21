@@ -229,6 +229,28 @@ def filter(ctx,
            permission,
            pretty,
            std_quality):
+
+    echo_json(filt, pretty)
+
+    if filters:
+        filt = data_filter.and_filter(filters)
+    else:
+        # make it explicit that we return an empty filter
+        # when no filters are specified
+        filt = data_filter.empty_filter()
+
+    # options allowing multiples are broken up so one filter is created for
+    # each time the option is specified
+    # unspecified options are skipped
+    filters = []
+    std_quality = data_filter.std_quality_filter() if std_quality else None
+    permission = data_filter.permission_filter() if permission else None
+    for f in filter_options:
+        if f:
+            if isinstance(f, list):
+                filters.extend(f)
+            else:
+                filters.append(f)
     """Create a structured item search filter.
 
     This command provides basic functionality for specifying a filter by
@@ -240,8 +262,6 @@ def filter(ctx,
     If no options are specified, an empty filter is returned which, when used
     in a search, bypasses all search filtering.
     """
-    permission = data_filter.permission_filter() if permission else None
-    std_quality = data_filter.std_quality_filter() if std_quality else None
 
     filter_options = (asset,
                       date_range,
@@ -252,26 +272,6 @@ def filter(ctx,
                       update,
                       permission,
                       std_quality)
-
-    # options allowing multiples are broken up so one filter is created for
-    # each time the option is specified
-    # unspecified options are skipped
-    filters = []
-    for f in filter_options:
-        if f:
-            if isinstance(f, list):
-                filters.extend(f)
-            else:
-                filters.append(f)
-
-    if filters:
-        filt = data_filter.and_filter(filters)
-    else:
-        # make it explicit that we return an empty filter
-        # when no filters are specified
-        filt = data_filter.empty_filter()
-
-    echo_json(filt, pretty)
 
 
 @data.command(epilog=valid_item_string)  # type: ignore
