@@ -357,8 +357,6 @@ def clip_tool(aoi: dict) -> dict:
             multipolygon.
     """
     valid_types = ['Polygon', 'MultiPolygon']
-
-    geom = geojson.as_geom(aoi)
     if geom['type'].lower() not in [v.lower() for v in valid_types]:
         raise ClientError(
             f'Invalid geometry type: {geom["type"]} is not in {valid_types}.')
