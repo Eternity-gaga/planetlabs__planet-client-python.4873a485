@@ -49,7 +49,7 @@ class Response:
         """HTTP status code"""
         return self._http_response.status_code
 
-    def json(self) -> dict:
+    def json(self) ->dict:
         """Response json"""
         return self._http_response.json()
 
