@@ -247,13 +247,8 @@ async def list_subscription_results_cmd(ctx,
     default=False,
     help="Clip to the source geometry without specifying a clip tool.")
 @pretty
-def request(name,
-            source,
-            delivery,
-            notifications,
-            tools,
-            clip_to_source,
-            pretty):
+def request(name, source, delivery, notifications, tools, clip_to_source,
+    pretty):
     """Generate a subscriptions request.
 
     Note: the next version of the Subscription API will remove the clip
@@ -261,13 +256,29 @@ def request(name,
     --clip-to-source option is a preview of the next API version's
     default behavior.
     """
-    res = subscription_request.build_request(name,
-                                             source,
-                                             delivery,
-                                             notifications=notifications,
-                                             tools=tools,
-                                             clip_to_source=clip_to_source)
-    echo_json(res, pretty)
+    request_dict = {
+        'name': name,
+        'source': source,
+        'delivery': delivery
+    }
+
+    if notifications:
+        request_dict['notifications'] = notifications
+
+    if tools:
+        request_dict['tools'] = tools
+
+    if clip_to_source:
+        if 'tools' not in request_dict:
+            request_dict['tools'] = []
+        request_dict['tools'].append({
+            'type': 'clip',
+            'parameters': {
+                'aoi': source['geometry']
+            }
+        })
+
+    echo_json(request_dict, pretty)
 
 
 @subscriptions.command(epilog=valid_item_string)  # type: ignore
