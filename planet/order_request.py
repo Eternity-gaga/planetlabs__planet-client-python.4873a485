@@ -266,9 +266,6 @@ def azure_blob_storage(account: str,
         'sas_token': sas_token,
     }
 
-    if storage_endpoint_suffix:
-        cloud_details['storage_endpoint_suffix'] = storage_endpoint_suffix
-
     if path_prefix:
         cloud_details['path_prefix'] = path_prefix
 
