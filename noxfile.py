@@ -154,10 +154,9 @@ def _publish(session, repository):
             f"Missing one or more build directories: {', '.join(missing)}. "
             "Run build session and try again")
 
-    session.install('twine')
-
     files = [str(f) for f in Path('dist').iterdir()]
     session.run("twine", "check", *files)
+    session.install('twine')
     session.run("twine",
                 "upload",
                 f"--repository={repository}",
