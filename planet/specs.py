@@ -52,11 +52,11 @@ class SpecificationException(Exception):
         self.value = value
         self.supported = supported
         self.field_name = field_name
-        self.opts = ', '.join(["'" + s + "'" for s in supported])
 
     def __str__(self):
-        return (f'{self.field_name} - \'{self.value}\' is not one of '
-                f'{self.opts}.')
+        supported_str = ', '.join([f"'{s}'" for s in self.supported])
+        return (f"'{self.value}' is not a supported {self.field_name}. "
+                f"Supported values are: {supported_str}")
 
 
 def validate_bundle(item_type, bundle):
