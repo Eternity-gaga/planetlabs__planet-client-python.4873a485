@@ -19,7 +19,7 @@ class PlanetError(Exception):
     pass
 
 
-class APIError(PlanetError):
+class APIError(Exception):
     """General unexpected API response"""
 
 
