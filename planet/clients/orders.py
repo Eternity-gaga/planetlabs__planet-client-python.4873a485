@@ -51,7 +51,10 @@ class OrderStates:
 
     @classmethod
     def _get_position(cls, state):
-        return cls.SEQUENCE.index(state)
+        try:
+            return cls.SEQUENCE.index(state)
+        except ValueError:
+            return -1
 
     @classmethod
     def reached(cls, state, test):
