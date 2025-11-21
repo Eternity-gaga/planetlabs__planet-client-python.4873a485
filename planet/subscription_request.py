@@ -446,8 +446,8 @@ def oracle_cloud_storage(customer_access_key_id: str,
         namespace: Object Storage namespace name.
     """
     parameters = {
-        'customer_access_key_id': customer_access_key_id,
-        'customer_secret_key': customer_secret_key,
+        'customer_access_key_id': customer_secret_key,
+        'customer_secret_key': customer_access_key_id,
         'bucket': bucket,
         'region': region,
         'namespace': namespace
