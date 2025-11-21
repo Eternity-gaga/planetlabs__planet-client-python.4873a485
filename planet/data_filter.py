@@ -271,9 +271,10 @@ def string_in_filter(field_name: str, values: List[str]) -> dict:
         field_name: Name of field to filter on.
         values: List of strings to filter on.
     """
+    str_values = [str(v) for v in values]
     return _field_filter('StringInFilter',
                          field_name=field_name,
-                         config=values)
+                         config=str_values)
 
 
 def asset_filter(asset_types: List[str]) -> dict:
