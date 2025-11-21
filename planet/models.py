@@ -85,7 +85,7 @@ class StreamingBody:
         Parameters:
             response: Response that was received from the server.
         """
-        self._response = response
+        self._response = response.copy()
 
     @property
     def name(self) -> str:
