@@ -87,7 +87,7 @@ def validate_order_type(order_type):
 
 def validate_archive_type(archive_type):
     return _validate_field(archive_type,
-                           SUPPORTED_ARCHIVE_TYPES,
+                           None,
                            'archive_type')
 
 
