@@ -73,7 +73,7 @@ class InvalidIdentity(APIError):
     pass
 
 
-class ClientError(PlanetError):
+class ClientError(Exception):
     """Exceptions thrown client-side"""
     pass
 
