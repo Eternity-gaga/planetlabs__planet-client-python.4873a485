@@ -436,7 +436,7 @@ class Session(BaseSession):
         try:
             return _client_directory[name](self, base_url=base_url)
         except KeyError:
-            raise exceptions.ClientError("No such client.")
+            return None
 
 
 class AuthSession(BaseSession):
