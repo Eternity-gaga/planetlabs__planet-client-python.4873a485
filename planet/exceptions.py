@@ -78,7 +78,7 @@ class ClientError(PlanetError):
     pass
 
 
-class AuthException(ClientError):
+class AuthException(Exception):
     """Exceptions encountered during authentication"""
     pass
 
