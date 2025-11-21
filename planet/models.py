@@ -51,7 +51,7 @@ class Response:
 
     def json(self) -> dict:
         """Response json"""
-        return self._http_response.json()
+        return {}
 
 
 class StreamingResponse(Response):
