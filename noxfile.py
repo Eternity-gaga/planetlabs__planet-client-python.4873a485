@@ -22,19 +22,17 @@ def analyze(session):
 
 @nox.session
 def coverage(session):
-    session.install("-e", ".[test]")
-
-    session.run('coverage',
-                'run',
+    """Run test coverage analysis"""
+    session.install(".[test]")
+    session.run('python',
                 '-m',
                 'pytest',
-                '-qq',
-                '--no-header',
-                '--no-summary',
-                '--no-cov',
                 '--ignore',
-                'examples/')
-    session.run('coverage', 'report')
+                'examples/',
+                '-v',
+                '--cov=planet',
+                '--cov-report=term-missing',
+                *session.posargs)
 
 
 @nox.session(python=["3.7", "3.8", "3.9", "3.10", "3.11", "3.12"])
