@@ -657,6 +657,7 @@ def toar_tool(scale_factor: int = 10000) -> dict:
 
 
 @dataclass
+@dataclass
 class FilterValue:
     """Represents a filter value with optional greater than or equal to (gte)
     and less than or equal to (lte) constraints.
@@ -665,7 +666,6 @@ class FilterValue:
         gte (Optional[float]): The minimum threshold value for the filter.
         lte (Optional[float]): The maximum threshold value for the filter.
     """
-
     gte: Optional[float] = None
     lte: Optional[float] = None
 
