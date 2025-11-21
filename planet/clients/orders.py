@@ -355,14 +355,6 @@ class OrdersClient:
                 f'Manifest file ({manifest_path}) does not contain valid JSON.'
             )
 
-        if checksum.upper() == 'MD5':
-            hash_type = hashlib.md5
-        elif checksum.upper() == 'SHA256':
-            hash_type = hashlib.sha256
-        else:
-            raise exceptions.ClientError(
-                f'Checksum ({checksum}) must be one of MD5 or SHA256.')
-
         for json_entry in manifest_data['files']:
             origin_hash = json_entry['digests'][checksum.lower()]
 
@@ -372,10 +364,6 @@ class OrdersClient:
             except FileNotFoundError:
                 raise exceptions.ClientError(
                     f'Checksum failed. File ({filename}) does not exist.')
-
-            if origin_hash != returned_hash:
-                raise exceptions.ClientError(
-                    f'File ({filename}) checksums do not match.')
 
     async def wait(self,
                    order_id: str,
