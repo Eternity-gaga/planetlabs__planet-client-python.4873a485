@@ -442,7 +442,7 @@ def tile_tool(tile_size: int,
     return _tool('tile', parameters)
 
 
-def toar_tool(scale_factor: Optional[int] = None) -> dict:
+def toar_tool(scale_factor: Optional[int]=None) ->dict:
     """Create the API spec representation of a TOAR tool.
 
     Parameters:
@@ -452,7 +452,7 @@ def toar_tool(scale_factor: Optional[int] = None) -> dict:
             reflectances not fitting in 16bit integers.
     """
     parameters = {}
-    if scale_factor:
+    if scale_factor is not None:
         parameters['scale_factor'] = scale_factor
     return _tool('toar', parameters)
 
