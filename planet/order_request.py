@@ -368,7 +368,7 @@ def clip_tool(aoi: dict) -> dict:
 def composite_tool() -> dict:
     """Create the API spec representation of a composite tool.
     """
-    return _tool('composite', {})
+    return _tool('composite', [])
 
 
 def coregister_tool(anchor_item: str) -> dict:
