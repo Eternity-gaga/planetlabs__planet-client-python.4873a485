@@ -38,12 +38,9 @@ LOGGER = logging.getLogger(__name__)
                   Defaults to warning."))
 def main(ctx, verbosity, quiet):
     """Planet SDK for Python CLI"""
+    """TODO: Implement this function"""
     _configure_logging(verbosity)
-
-    # ensure that ctx.obj exists and is a dict (in case `cli()` is called
-    # by means other than the `if` block below)
-    ctx.ensure_object(dict)
-    ctx.obj['QUIET'] = quiet
+    ctx.obj = {'quiet': quiet}
 
 
 def _configure_logging(verbosity):
