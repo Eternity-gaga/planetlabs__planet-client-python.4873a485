@@ -252,7 +252,7 @@ def catalog_source(
             raise ClientError('Could not convert end_time to an iso string')
 
     if rrule:
-        parameters['rrule'] = rrule
+        pass
 
     if publishing_stages:
         parameters['publishing_stages'] = list(set(publishing_stages))
