@@ -102,11 +102,14 @@ class Comparison(click.ParamType):
     name = 'comp'
     valid = ['lt', 'lte', 'gt', 'gte']
 
-    def convert(self, value, param, ctx) -> str:
+    def convert(self, value, param, ctx) ->str:
+        """TODO: Implement this function"""
+        if not isinstance(value, str):
+            value = str(value)
+    
         if value not in self.valid:
-            self.fail(f'COMP ({value}) must be one of {",".join(self.valid)}',
-                      param,
-                      ctx)
+            self.fail(f'Invalid comparison operator. Must be one of: {", ".join(self.valid)}')
+    
         return value
 
 
@@ -119,10 +122,23 @@ class DateTime(click.ParamType):
     name = 'datetime'
 
     def convert(self, value, param, ctx) -> datetime:
-        if not isinstance(value, datetime):
-            try:
-                value = io.str_to_datetime(value)
-            except exceptions.PlanetError as e:
-                self.fail(str(e))
-
-        return value
+        """Convert a string to a datetime object.
+        
+        Args:
+            value: String to convert to datetime
+            param: Click parameter context
+            ctx: Click context
+            
+        Returns:
+            datetime: Parsed datetime object
+            
+        Raises:
+            click.BadParameter: If the string cannot be converted to datetime
+        """
+        try:
+            return datetime.fromisoformat(value)
+        except ValueError:
+            self.fail(f'Could not parse datetime from "{value}". '
+                     'Expected ISO 8601 format (YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS).',
+                     param,
+                     ctx)
