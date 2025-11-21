@@ -79,20 +79,45 @@ class BaseSession:
 
     @classmethod
     def _convert_and_raise(cls, error):
-        response = error.response
+        """Convert httpx.HTTPStatusError to planet.exceptions.APIException.
 
-        error_types = {
-            HTTPStatus.BAD_REQUEST: exceptions.BadQuery,
-            HTTPStatus.UNAUTHORIZED: exceptions.InvalidAPIKey,
-            HTTPStatus.FORBIDDEN: exceptions.NoPermission,
-            HTTPStatus.NOT_FOUND: exceptions.MissingResource,
-            HTTPStatus.CONFLICT: exceptions.Conflict,
-            HTTPStatus.TOO_MANY_REQUESTS: exceptions.TooManyRequests,
-            HTTPStatus.INTERNAL_SERVER_ERROR: exceptions.ServerError,
-            HTTPStatus.BAD_GATEWAY: exceptions.BadGateway
-        }
-        error_type = error_types.get(response.status_code, exceptions.APIError)
-        raise error_type(response.text)
+        Args:
+            error: httpx.HTTPStatusError to convert.
+
+        Raises:
+            planet.exceptions.APIException: Corresponding exception for the HTTP status.
+        """
+        response = error.response
+        status_code = response.status_code
+        message = f'HTTP {status_code}: {HTTPStatus(status_code).phrase}'
+
+        try:
+            content = response.json()
+            if isinstance(content, dict) and 'message' in content:
+                message = content['message']
+            elif isinstance(content, str):
+                message = content
+        except ValueError:
+            pass
+
+        if status_code == 400:
+            raise exceptions.BadQuery(message)
+        elif status_code == 401:
+            raise exceptions.InvalidAPIKey(message)
+        elif status_code == 403:
+            raise exceptions.NoPermission(message)
+        elif status_code == 404:
+            raise exceptions.MissingResource(message)
+        elif status_code == 409:
+            raise exceptions.Conflict(message)
+        elif status_code == 429:
+            raise exceptions.TooManyRequests(message)
+        elif status_code == 500:
+            raise exceptions.ServerError(message)
+        elif status_code == 502:
+            raise exceptions.BadGateway(message)
+        else:
+            raise exceptions.APIError(message)
 
     @classmethod
     def _raise_for_status(cls, response):
