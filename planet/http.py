@@ -445,11 +445,24 @@ class AuthSession(BaseSession):
     def __init__(self):
         """Initialize an AuthSession.
         """
-        self._client = httpx.Client(timeout=None)
-        self._client.headers.update({'User-Agent': self._get_user_agent()})
+        LOGGER.info(f'AuthSession read timeout set to {READ_TIMEOUT}.')
+        timeout = httpx.Timeout(10.0, read=READ_TIMEOUT)
+
+        headers = {
+            'User-Agent': self._get_user_agent(),
+            'X-Planet-App': 'python-sdk'
+        }
+
+        self._client = httpx.Client(
+            headers=headers,
+            timeout=timeout,
+            follow_redirects=True
+        )
+
         self._client.event_hooks['request'] = [self._log_request]
         self._client.event_hooks['response'] = [
-            self._log_response, self._raise_for_status
+            self._log_response,
+            self._raise_for_status
         ]
 
     def request(self, method: str, url: str, json: dict):
@@ -466,15 +479,28 @@ class AuthSession(BaseSession):
         Raises:
             planet.exceptions.APIException: On API error.
         """
-        request = self._client.build_request(method=method, url=url, json=json)
-        http_resp = self._client.send(request)
-        return models.Response(http_resp)
+        headers = {'Content-Type': 'application/json'}
+        request = self._client.build_request(
+            method=method,
+            url=url,
+            json=json,
+            headers=headers
+        )
+
+        try:
+            response = self._client.send(request)
+            return models.Response(response)
+        except httpx.HTTPStatusError as e:
+            e.response.read()
+            self._convert_and_raise(e)
 
     @classmethod
     def _raise_for_status(cls, response):
-        try:
-            super()._raise_for_status(response)
-        except exceptions.BadQuery:
-            raise exceptions.APIError('Not a valid email address.')
-        except exceptions.InvalidAPIKey:
-            raise exceptions.APIError('Incorrect email or password.')
+        if response.is_error:
+            try:
+                response.raise_for_status()
+            except httpx.HTTPStatusError as e:
+                e.response.read()
+                cls._convert_and_raise(e)
+
+        return
