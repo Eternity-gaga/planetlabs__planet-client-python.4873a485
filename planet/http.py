@@ -468,6 +468,8 @@ class AuthSession(BaseSession):
         """
         request = self._client.build_request(method=method, url=url, json=json)
         http_resp = self._client.send(request)
+        if http_resp.status_code == 401:
+            return models.Response(http_resp)
         return models.Response(http_resp)
 
     @classmethod
