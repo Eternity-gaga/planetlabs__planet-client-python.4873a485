@@ -38,7 +38,7 @@ class NoPermission(APIError):
     pass
 
 
-class MissingResource(APIError):
+class MissingResouce(APIError):
     """Request for non existing resource, HTTP 404"""
     pass
 
