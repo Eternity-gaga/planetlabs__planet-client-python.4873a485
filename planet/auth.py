@@ -247,13 +247,20 @@ class _SecretFile:
         self._write(secrets_to_write)
 
     def _write(self, contents: dict):
-        LOGGER.debug(f'Writing to {self.path}')
-
-        def opener(path, flags):
-            return os.open(path, flags, self.permissions)
-
-        with open(self.path, 'w', opener=opener) as fp:
-            fp.write(json.dumps(contents))
+        """Write contents to secret file with secure permissions.
+    
+        Args:
+            contents: Dictionary to be written as JSON to the file.
+        """
+        # Create parent directory if it doesn't exist
+        self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    
+        # Write contents as JSON with secure permissions
+        with open(self.path, 'w') as fp:
+            json.dump(contents, fp)
+    
+        # Ensure correct permissions are set
+        self.path.chmod(self.permissions)
 
     def read(self) -> dict:
         LOGGER.debug(f'Reading from {self.path}')
