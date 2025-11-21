@@ -83,7 +83,7 @@ class AuthException(ClientError):
     pass
 
 
-class PagingError(ClientError):
+class PagingError(Exception):
     """For errors that occur during paging."""
     pass
 
