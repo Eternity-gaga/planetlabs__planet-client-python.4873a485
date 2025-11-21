@@ -82,6 +82,62 @@ class DataClient:
         ```
     """
 
+    async def update_search(self,
+                            search_id: str,
+                            item_types: List[str],
+                            search_filter: dict,
+                            name: str,
+                            enable_email: bool = False) -> dict:
+        """Update an existing saved search.
+
+        Parameters:
+            search_id: Saved search identifier.
+            item_types: The item types to include in the search.
+            search_filter: Structured search criteria.
+            name: The name of the saved search.
+            enable_email: Send a daily email when new results are added.
+
+        Returns:
+            Description of the saved search.
+        """
+        url = f'{self._searches_url()}/{search_id}'
+
+        item_types = [validate_data_item_type(item) for item in item_types]
+        request = {
+            'name': name,
+            'filter': search_filter,
+            'item_types': item_types,
+            '__daily_email_enabled': enable_email
+        }
+
+        response = await self._session.request(method='PUT',
+                                               url=url,
+                                               json=request)
+        return response.json()
+
+    async def list_item_assets(self, item_type_id: str, item_id: str) -> dict:
+        """List all assets available for an item.
+
+        An asset describes a product that can be derived from an item's source
+        data, and can be used for various analytic, visual or other purposes.
+        These are referred to as asset_types.
+
+        Parameters:
+            item_type_id: Item type identifier.
+            item_id: Item identifier.
+
+        Returns:
+            Descriptions of available assets as a dictionary with asset_type_id
+            as keys and asset description as value.
+
+        Raises:
+            planet.exceptions.APIError: On API error.
+        """
+        url = f'{self._item_url(item_type_id, item_id)}/assets'
+
+        response = await self._session.request(method='GET', url=url)
+        return response.json()
+
     def __init__(self, session: Session, base_url: Optional[str] = None):
         """
         Parameters:
@@ -95,6 +151,254 @@ class DataClient:
         if self._base_url.endswith('/'):
             self._base_url = self._base_url[:-1]
 
+    async def get_asset(self,
+                        item_type_id: str,
+                        item_id: str,
+                        asset_type_id: str) -> dict:
+        """Get an item asset description.
+
+        Parameters:
+            item_type_id: Item type identifier.
+            item_id: Item identifier.
+            asset_type_id: Asset type identifier.
+
+        Returns:
+            Description of the asset.
+
+        Raises:
+            planet.exceptions.APIError: On API error.
+            planet.exceptions.ClientError: If asset type identifier is not
+            valid.
+        """
+        item_type_id = validate_data_item_type(item_type_id)
+        assets = await self.list_item_assets(item_type_id, item_id)
+
+        try:
+            asset = assets[asset_type_id]
+        except KeyError:
+            valid = list(assets.keys())
+            raise exceptions.ClientError(
+                f'asset_type_id ({asset_type_id}) must be one of {valid}')
+
+        return asset
+
+    async def activate_asset(self, asset: dict):
+        """Activate an item asset.
+
+        Parameters:
+            asset: Description of the asset. Obtained from get_asset().
+
+        Raises:
+            planet.exceptions.APIError: On API error.
+            planet.exceptions.ClientError: If asset description is not
+            valid.
+        """
+        try:
+            status = asset['status']
+        except KeyError:
+            raise exceptions.ClientError('asset missing ["status"] entry.')
+
+        try:
+            url = asset['_links']['activate']
+        except KeyError:
+            raise exceptions.ClientError(
+                'asset missing ["_links"]["activate"] entry')
+
+        # lets not try to activate an asset already activating or active
+        if status == 'inactive':
+            # no response is returned
+            await self._session.request(method='GET', url=url)
+
+        return
+
+    async def run_search(self,
+                         search_id: str,
+                         sort: Optional[str] = None,
+                         limit: int = 100) -> AsyncIterator[dict]:
+        """Iterate over results from a saved search.
+
+        Note:
+            The name of this method is based on the API's method name. This
+            method provides iteration over results, it does not get a
+            single result description or return a list of descriptions.
+
+        Parameters:
+            search_id: Stored search identifier.
+            sort: Field and direction to order results by. Valid options are
+            given in SEARCH_SORT.
+            limit: Maximum number of results to return. When set to 0, no
+                maximum is applied.
+
+        Yields:
+            Description of an item.
+
+        Raises:
+            planet.exceptions.APIError: On API error.
+            planet.exceptions.ClientError: If search_id or sort is not valid.
+        """
+        self._check_search_id(search_id)
+        url = f'{self._searches_url()}/{search_id}/results'
+
+        params = {}
+        if sort and sort != SEARCH_SORT_DEFAULT:
+            sort = sort.lower()
+            if sort not in SEARCH_SORT:
+                raise exceptions.ClientError(
+                    f'{sort} must be one of {SEARCH_SORT}')
+            params['_sort'] = sort
+
+        response = await self._session.request(method='GET',
+                                               url=url,
+                                               params=params)
+        async for i in Items(response, self._session.request, limit=limit):
+            yield i
+
+    async def create_search(self,
+                            item_types: List[str],
+                            search_filter: dict,
+                            name: str,
+                            enable_email: bool = False) -> dict:
+        """Create a new saved structured item search.
+
+        To filter to items you have access to download which are of standard
+        (aka not test) quality, use the following:
+
+        ```python
+        >>> from planet import data_filter
+        >>> data_filter.and_filter([
+        ...     data_filter.permission_filter(),
+        ...     data_filter.std_quality_filter()
+        >>> ])
+
+        ```
+
+        To avoid filtering out any imagery, supply a blank AndFilter, which can
+        be created with `data_filter.and_filter([])`.
+
+
+        Parameters:
+            item_types: The item types to include in the search.
+            search_filter: Structured search criteria.
+            name: The name of the saved search.
+            enable_email: Send a daily email when new results are added.
+
+        Returns:
+            Description of the saved search.
+
+        Raises:
+            planet.exceptions.APIError: On API error.
+        """
+        url = self._searches_url()
+
+        item_types = [validate_data_item_type(item) for item in item_types]
+        request = {
+            'name': name,
+            'filter': search_filter,
+            'item_types': item_types,
+            '__daily_email_enabled': enable_email
+        }
+
+        response = await self._session.request(method='POST',
+                                               url=url,
+                                               json=request)
+        return response.json()
+
+    def _searches_url(self):
+        return f'{self._base_url}{SEARCHES_PATH}'
+
+    async def list_searches(self,
+                            sort: str = LIST_SORT_DEFAULT,
+                            search_type: str = LIST_SEARCH_TYPE_DEFAULT,
+                            limit: int = 100) -> AsyncIterator[dict]:
+        """Iterate through list of searches available to the user.
+
+        Note:
+            The name of this method is based on the API's method name. This
+            method provides iteration over results, it does not get a
+            single result description or return a list of descriptions.
+
+        Parameters:
+            sort: Field and direction to order results by.
+            search_type: Filter to specified search type.
+            limit: Maximum number of results to return. When set to 0, no
+                maximum is applied.
+
+        Yields:
+            Description of a search.
+
+        Raises:
+            planet.exceptions.APIError: On API error.
+            planet.exceptions.ClientError: If sort or search_type are not
+                valid.
+        """
+        params = {}
+
+        sort = sort.lower()
+        if sort not in LIST_SORT_ORDER:
+            raise exceptions.ClientError(
+                f'{sort} must be one of {LIST_SORT_ORDER}')
+        elif sort != LIST_SORT_DEFAULT:
+            params['_sort'] = sort
+
+        search_type = search_type.lower()
+        if search_type not in LIST_SEARCH_TYPE:
+            raise exceptions.ClientError(
+                f'{search_type} must be one of {LIST_SEARCH_TYPE}')
+        elif search_type != LIST_SEARCH_TYPE_DEFAULT:
+            params['search_type'] = search_type
+
+        url = self._searches_url()
+        response = await self._session.request(method='GET',
+                                               url=url,
+                                               params=params)
+        async for s in Searches(response, self._session.request, limit=limit):
+            yield s
+
+    async def download_asset(self,
+                             asset: dict,
+                             filename: Optional[str] = None,
+                             directory: Path = Path('.'),
+                             overwrite: bool = False,
+                             progress_bar: bool = True) -> Path:
+        """Download an asset.
+
+        The asset must be active before it can be downloaded. This can be
+        achieved with activate_asset() followed by wait_asset().
+
+        If overwrite is False and the file already exists, download will be
+        skipped and the file path will be returned as usual.
+
+        Parameters:
+            asset: Description of the asset. Obtained from get_asset() or
+                wait_asset().
+            filename: Custom name to assign to downloaded file.
+            directory: Base directory for file download.
+            overwrite: Overwrite any existing files.
+            progress_bar: Show progress bar during download.
+
+        Returns:
+            Path to downloaded file.
+
+        Raises:
+            planet.exceptions.APIError: On API error.
+            planet.exceptions.ClientError: If asset is not active or asset
+            description is not valid.
+        """
+        try:
+            location = asset['location']
+        except KeyError:
+            raise exceptions.ClientError(
+                'asset missing ["location"] entry. Is asset active?')
+
+        async with self._session.stream(method='GET', url=location) as resp:
+            body = StreamingBody(resp)
+            dl_path = Path(directory, filename or body.name)
+            dl_path.parent.mkdir(exist_ok=True, parents=True)
+            await body.write(dl_path,
+                             overwrite=overwrite,
+                             progress_bar=progress_bar)
+        return dl_path
+
     @staticmethod
     def _check_search_id(sid):
         """Raises planet.exceptions.ClientError if sid is not a valid UUID"""
@@ -103,9 +407,6 @@ class DataClient:
         except (ValueError, AttributeError):
             msg = f'Search id ({sid}) is not a valid UUID hexadecimal string.'
             raise exceptions.ClientError(msg)
-
-    def _searches_url(self):
-        return f'{self._base_url}{SEARCHES_PATH}'
 
     def _item_url(self, item_type, item_id):
         return f'{self._base_url}/item-types/{item_type}/items/{item_id}'
@@ -167,209 +468,6 @@ class DataClient:
         async for i in Items(response, self._session.request, limit=limit):
             yield i
 
-    async def create_search(self,
-                            item_types: List[str],
-                            search_filter: dict,
-                            name: str,
-                            enable_email: bool = False) -> dict:
-        """Create a new saved structured item search.
-
-        To filter to items you have access to download which are of standard
-        (aka not test) quality, use the following:
-
-        ```python
-        >>> from planet import data_filter
-        >>> data_filter.and_filter([
-        ...     data_filter.permission_filter(),
-        ...     data_filter.std_quality_filter()
-        >>> ])
-
-        ```
-
-        To avoid filtering out any imagery, supply a blank AndFilter, which can
-        be created with `data_filter.and_filter([])`.
-
-
-        Parameters:
-            item_types: The item types to include in the search.
-            search_filter: Structured search criteria.
-            name: The name of the saved search.
-            enable_email: Send a daily email when new results are added.
-
-        Returns:
-            Description of the saved search.
-
-        Raises:
-            planet.exceptions.APIError: On API error.
-        """
-        url = self._searches_url()
-
-        item_types = [validate_data_item_type(item) for item in item_types]
-        request = {
-            'name': name,
-            'filter': search_filter,
-            'item_types': item_types,
-            '__daily_email_enabled': enable_email
-        }
-
-        response = await self._session.request(method='POST',
-                                               url=url,
-                                               json=request)
-        return response.json()
-
-    async def update_search(self,
-                            search_id: str,
-                            item_types: List[str],
-                            search_filter: dict,
-                            name: str,
-                            enable_email: bool = False) -> dict:
-        """Update an existing saved search.
-
-        Parameters:
-            search_id: Saved search identifier.
-            item_types: The item types to include in the search.
-            search_filter: Structured search criteria.
-            name: The name of the saved search.
-            enable_email: Send a daily email when new results are added.
-
-        Returns:
-            Description of the saved search.
-        """
-        url = f'{self._searches_url()}/{search_id}'
-
-        item_types = [validate_data_item_type(item) for item in item_types]
-        request = {
-            'name': name,
-            'filter': search_filter,
-            'item_types': item_types,
-            '__daily_email_enabled': enable_email
-        }
-
-        response = await self._session.request(method='PUT',
-                                               url=url,
-                                               json=request)
-        return response.json()
-
-    async def list_searches(self,
-                            sort: str = LIST_SORT_DEFAULT,
-                            search_type: str = LIST_SEARCH_TYPE_DEFAULT,
-                            limit: int = 100) -> AsyncIterator[dict]:
-        """Iterate through list of searches available to the user.
-
-        Note:
-            The name of this method is based on the API's method name. This
-            method provides iteration over results, it does not get a
-            single result description or return a list of descriptions.
-
-        Parameters:
-            sort: Field and direction to order results by.
-            search_type: Filter to specified search type.
-            limit: Maximum number of results to return. When set to 0, no
-                maximum is applied.
-
-        Yields:
-            Description of a search.
-
-        Raises:
-            planet.exceptions.APIError: On API error.
-            planet.exceptions.ClientError: If sort or search_type are not
-                valid.
-        """
-        params = {}
-
-        sort = sort.lower()
-        if sort not in LIST_SORT_ORDER:
-            raise exceptions.ClientError(
-                f'{sort} must be one of {LIST_SORT_ORDER}')
-        elif sort != LIST_SORT_DEFAULT:
-            params['_sort'] = sort
-
-        search_type = search_type.lower()
-        if search_type not in LIST_SEARCH_TYPE:
-            raise exceptions.ClientError(
-                f'{search_type} must be one of {LIST_SEARCH_TYPE}')
-        elif search_type != LIST_SEARCH_TYPE_DEFAULT:
-            params['search_type'] = search_type
-
-        url = self._searches_url()
-        response = await self._session.request(method='GET',
-                                               url=url,
-                                               params=params)
-        async for s in Searches(response, self._session.request, limit=limit):
-            yield s
-
-    async def delete_search(self, search_id: str):
-        """Delete an existing saved search.
-
-        Parameters:
-            search_id: Saved search identifier.
-
-        Raises:
-            planet.exceptions.APIError: On API error.
-        """
-        url = f'{self._searches_url()}/{search_id}'
-
-        await self._session.request(method='DELETE', url=url)
-
-    async def get_search(self, search_id: str) -> dict:
-        """Get a saved search by id.
-
-        Parameters:
-            search_id: Stored search identifier.
-
-        Returns:
-            Saved search details.
-
-        Raises:
-            planet.exceptions.APIError: On API error.
-        """
-        url = f'{self._searches_url()}/{search_id}'
-
-        response = await self._session.request(method='GET', url=url)
-        return response.json()
-
-    async def run_search(self,
-                         search_id: str,
-                         sort: Optional[str] = None,
-                         limit: int = 100) -> AsyncIterator[dict]:
-        """Iterate over results from a saved search.
-
-        Note:
-            The name of this method is based on the API's method name. This
-            method provides iteration over results, it does not get a
-            single result description or return a list of descriptions.
-
-        Parameters:
-            search_id: Stored search identifier.
-            sort: Field and direction to order results by. Valid options are
-            given in SEARCH_SORT.
-            limit: Maximum number of results to return. When set to 0, no
-                maximum is applied.
-
-        Yields:
-            Description of an item.
-
-        Raises:
-            planet.exceptions.APIError: On API error.
-            planet.exceptions.ClientError: If search_id or sort is not valid.
-        """
-        self._check_search_id(search_id)
-        url = f'{self._searches_url()}/{search_id}/results'
-
-        params = {}
-        if sort and sort != SEARCH_SORT_DEFAULT:
-            sort = sort.lower()
-            if sort not in SEARCH_SORT:
-                raise exceptions.ClientError(
-                    f'{sort} must be one of {SEARCH_SORT}')
-            params['_sort'] = sort
-
-        response = await self._session.request(method='GET',
-                                               url=url,
-                                               params=params)
-        async for i in Items(response, self._session.request, limit=limit):
-            yield i
-
     async def get_stats(self,
                         item_types: List[str],
                         search_filter: dict,
@@ -408,88 +506,66 @@ class DataClient:
                                                json=request)
         return response.json()
 
-    async def list_item_assets(self, item_type_id: str, item_id: str) -> dict:
-        """List all assets available for an item.
+    @staticmethod
+    def validate_checksum(asset: dict, filename: Path):
+        """Validate checksum of downloaded file
 
-        An asset describes a product that can be derived from an item's source
-        data, and can be used for various analytic, visual or other purposes.
-        These are referred to as asset_types.
+        Compares checksum calculated from the file against the value provided
+        in the asset.
 
         Parameters:
-            item_type_id: Item type identifier.
-            item_id: Item identifier.
+            asset: Description of the asset. Obtained from get_asset() or
+                wait_asset().
+            filename: Full path to downloaded file.
 
-        Returns:
-            Descriptions of available assets as a dictionary with asset_type_id
-            as keys and asset description as value.
+        Raises:
+            planet.exceptions.ClientError: If the file does not exist or if
+                checksums do not match.
+        """
+        try:
+            file_hash = hashlib.md5(filename.read_bytes()).hexdigest()
+        except FileNotFoundError:
+            raise exceptions.ClientError(f'File ({filename}) does not exist.')
+
+        try:
+            origin_hash = asset['md5_digest']
+        except KeyError:
+            raise exceptions.ClientError(
+                'asset missing ["md5_digest"] entry. Is asset active?')
+
+        if origin_hash != file_hash:
+            raise exceptions.ClientError(
+                f'File ({filename}) checksums do not match.')
+
+    async def delete_search(self, search_id: str):
+        """Delete an existing saved search.
+
+        Parameters:
+            search_id: Saved search identifier.
 
         Raises:
             planet.exceptions.APIError: On API error.
         """
-        url = f'{self._item_url(item_type_id, item_id)}/assets'
+        url = f'{self._searches_url()}/{search_id}'
+
+        await self._session.request(method='DELETE', url=url)
+
+    async def get_search(self, search_id: str) -> dict:
+        """Get a saved search by id.
+
+        Parameters:
+            search_id: Stored search identifier.
+
+        Returns:
+            Saved search details.
+
+        Raises:
+            planet.exceptions.APIError: On API error.
+        """
+        url = f'{self._searches_url()}/{search_id}'
 
         response = await self._session.request(method='GET', url=url)
         return response.json()
-
-    async def get_asset(self,
-                        item_type_id: str,
-                        item_id: str,
-                        asset_type_id: str) -> dict:
-        """Get an item asset description.
-
-        Parameters:
-            item_type_id: Item type identifier.
-            item_id: Item identifier.
-            asset_type_id: Asset type identifier.
-
-        Returns:
-            Description of the asset.
-
-        Raises:
-            planet.exceptions.APIError: On API error.
-            planet.exceptions.ClientError: If asset type identifier is not
-            valid.
-        """
-        item_type_id = validate_data_item_type(item_type_id)
-        assets = await self.list_item_assets(item_type_id, item_id)
-
-        try:
-            asset = assets[asset_type_id]
-        except KeyError:
-            valid = list(assets.keys())
-            raise exceptions.ClientError(
-                f'asset_type_id ({asset_type_id}) must be one of {valid}')
-
-        return asset
-
-    async def activate_asset(self, asset: dict):
-        """Activate an item asset.
-
-        Parameters:
-            asset: Description of the asset. Obtained from get_asset().
-
-        Raises:
-            planet.exceptions.APIError: On API error.
-            planet.exceptions.ClientError: If asset description is not
-            valid.
-        """
-        try:
-            status = asset['status']
-        except KeyError:
-            raise exceptions.ClientError('asset missing ["status"] entry.')
-
-        try:
-            url = asset['_links']['activate']
-        except KeyError:
-            raise exceptions.ClientError(
-                'asset missing ["_links"]["activate"] entry')
-
-        # lets not try to activate an asset already activating or active
-        if status == 'inactive':
-            # no response is returned
-            await self._session.request(method='GET', url=url)
-
-        return
 
     async def wait_asset(
             self,
@@ -558,79 +634,3 @@ class DataClient:
                 f'Maximum number of attempts ({max_attempts}) reached.')
 
         return asset
-
-    async def download_asset(self,
-                             asset: dict,
-                             filename: Optional[str] = None,
-                             directory: Path = Path('.'),
-                             overwrite: bool = False,
-                             progress_bar: bool = True) -> Path:
-        """Download an asset.
-
-        The asset must be active before it can be downloaded. This can be
-        achieved with activate_asset() followed by wait_asset().
-
-        If overwrite is False and the file already exists, download will be
-        skipped and the file path will be returned as usual.
-
-        Parameters:
-            asset: Description of the asset. Obtained from get_asset() or
-                wait_asset().
-            filename: Custom name to assign to downloaded file.
-            directory: Base directory for file download.
-            overwrite: Overwrite any existing files.
-            progress_bar: Show progress bar during download.
-
-        Returns:
-            Path to downloaded file.
-
-        Raises:
-            planet.exceptions.APIError: On API error.
-            planet.exceptions.ClientError: If asset is not active or asset
-            description is not valid.
-        """
-        try:
-            location = asset['location']
-        except KeyError:
-            raise exceptions.ClientError(
-                'asset missing ["location"] entry. Is asset active?')
-
-        async with self._session.stream(method='GET', url=location) as resp:
-            body = StreamingBody(resp)
-            dl_path = Path(directory, filename or body.name)
-            dl_path.parent.mkdir(exist_ok=True, parents=True)
-            await body.write(dl_path,
-                             overwrite=overwrite,
-                             progress_bar=progress_bar)
-        return dl_path
-
-    @staticmethod
-    def validate_checksum(asset: dict, filename: Path):
-        """Validate checksum of downloaded file
-
-        Compares checksum calculated from the file against the value provided
-        in the asset.
-
-        Parameters:
-            asset: Description of the asset. Obtained from get_asset() or
-                wait_asset().
-            filename: Full path to downloaded file.
-
-        Raises:
-            planet.exceptions.ClientError: If the file does not exist or if
-                checksums do not match.
-        """
-        try:
-            file_hash = hashlib.md5(filename.read_bytes()).hexdigest()
-        except FileNotFoundError:
-            raise exceptions.ClientError(f'File ({filename}) does not exist.')
-
-        try:
-            origin_hash = asset['md5_digest']
-        except KeyError:
-            raise exceptions.ClientError(
-                'asset missing ["md5_digest"] entry. Is asset active?')
-
-        if origin_hash != file_hash:
-            raise exceptions.ClientError(
-                f'File ({filename}) checksums do not match.')
