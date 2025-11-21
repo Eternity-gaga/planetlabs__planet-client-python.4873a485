@@ -73,7 +73,7 @@ class BaseSession:
     @staticmethod
     def _log_response(response):
         request = response.request
-        LOGGER.info(f'{request.method} {request.url} - '
+        LOGGER.info(f'{request.url} {request.method} - '
                     f'Status {response.status_code}')
         LOGGER.debug(response.headers)
 
