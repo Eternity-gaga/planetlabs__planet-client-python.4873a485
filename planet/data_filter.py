@@ -243,7 +243,7 @@ def geometry_filter(geom: dict) -> dict:
                          config=geojson.as_geom(geom))
 
 
-def number_in_filter(field_name: str, values: List[float]) -> dict:
+def number_in_filter(field_name: str, values: List[float]) ->dict:
     """Create a NumberInFilter
 
     The NumberInFilter can be used to search for items with numerical
@@ -254,8 +254,8 @@ def number_in_filter(field_name: str, values: List[float]) -> dict:
         values: List of numbers to filter on.
     """
     return _field_filter('NumberInFilter',
-                         field_name=field_name,
-                         config=values)
+                        field_name=field_name,
+                        config=values)
 
 
 def string_in_filter(field_name: str, values: List[str]) -> dict:
