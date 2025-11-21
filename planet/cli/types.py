@@ -26,8 +26,6 @@ class CommaSeparatedString(click.types.StringParamType):
 
     def convert(self, value, param, ctx) -> List[str]:
         if isinstance(value, list):
-            convlist = value
-        else:
             convstr = super().convert(value, param, ctx)
 
             if convstr == '':
@@ -38,6 +36,8 @@ class CommaSeparatedString(click.types.StringParamType):
             for v in convlist:
                 if not v:
                     self.fail(f'Empty entry encountered in "{value}".')
+        else:
+            convlist = value
 
         return convlist
 
