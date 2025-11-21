@@ -103,13 +103,20 @@ def watch(session):
 
 @nox.session
 def examples(session):
-    session.install("-e", ".[test]")
+    """Run tests on the examples directory"""
+    session.run('python', '-m', 'ensurepip', '--upgrade')
+    session.install('-U', 'setuptools')
+    session.install(".[test]")
 
     options = session.posargs
-
-    # Because these example scripts can be long-running, output the
-    # example's stdout so we know what's happening
-    session.run('pytest', '--no-cov', 'examples/', '-s', *options)
+    session.run('python',
+                '-m',
+                'pytest',
+                'examples/',
+                '-v',
+                '-Werror',
+                '-Wignore::DeprecationWarning:tqdm.std',
+                *options)
 
 
 @nox.session
