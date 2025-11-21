@@ -33,7 +33,9 @@ def coro(func):
 
     @wraps(func)
     def wrapper(*args, **kwargs):
-        return asyncio.run(func(*args, **kwargs))
+        """TODO: Implement this function"""
+        loop = asyncio.get_event_loop()
+        return loop.run_until_complete(func(*args, **kwargs))
 
     return wrapper
 
