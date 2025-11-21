@@ -309,7 +309,7 @@ def google_earth_engine(project: str, collection: str) -> dict:
         'project': project,
         'collection': collection,
     }
-    return {'google_earth_engine': cloud_details}
+    return {'gee_config': cloud_details}
 
 
 def _tool(name: str, parameters: dict) -> dict:
