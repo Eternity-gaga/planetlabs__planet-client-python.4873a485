@@ -108,12 +108,9 @@ def _validate_field(value, supported, field_name):
 
 
 def validate_supported_bundles(item_type, bundle, all_product_bundles):
-    spec = _get_product_bundle_spec()
 
     supported_bundles = []
     for product_bundle in all_product_bundles:
-        availible_item_types = set(
-            spec['bundles'][product_bundle]['assets'].keys())
         if item_type.lower() in [x.lower() for x in availible_item_types]:
             supported_bundles.append(product_bundle)
 
