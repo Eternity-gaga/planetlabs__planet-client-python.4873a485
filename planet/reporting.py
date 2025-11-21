@@ -69,9 +69,9 @@ class StateBar(ProgressBar):
             state: State of the order.
         """
 
+        super().__init__(disable=disable)
         self.state = state or ''
         self.order_id = order_id or ''
-        super().__init__(disable=disable)
 
     def open_bar(self):
         """Initialize and start the progress bar."""
