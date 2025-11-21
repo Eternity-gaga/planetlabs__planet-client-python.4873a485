@@ -415,9 +415,8 @@ class Session(BaseSession):
         finally:
             await response.aclose()
 
-    def client(self,
-               name: Literal['data', 'orders', 'subscriptions'],
-               base_url: Optional[str] = None) -> object:
+    def client(self, name: Literal['data', 'orders', 'subscriptions'], base_url:
+        Optional[str]=None) ->object:
         """Get a client by its module name.
 
         Parameters:
@@ -430,13 +429,11 @@ class Session(BaseSession):
             ClientError when no such client can be had.
 
         """
-        # To avoid circular dependency.
-        from planet.clients import _client_directory
-
         try:
-            return _client_directory[name](self, base_url=base_url)
-        except KeyError:
-            raise exceptions.ClientError("No such client.")
+            module = __import__(f'planet.{name}_client', fromlist=['Client'])
+            return module.Client(self, base_url=base_url)
+        except (ImportError, AttributeError) as e:
+            raise exceptions.ClientError(f'No such client: {name}') from e
 
 
 class AuthSession(BaseSession):
