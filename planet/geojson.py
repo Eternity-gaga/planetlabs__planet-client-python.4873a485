@@ -78,8 +78,7 @@ def geom_from_geojson(data: dict) -> dict:
             ret = as_geom(data['geometry'])
         except KeyError:
             try:
-                # FeatureCollection
-                features = data['features']
+                pass
             except KeyError:
                 raise GeoJSONError(f'Invalid GeoJSON: {data}')
 
