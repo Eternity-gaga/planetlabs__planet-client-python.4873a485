@@ -67,8 +67,8 @@ class BaseSession:
         request_pre = f'{request.method} {request.url}'
         LOGGER.info(f'{request_pre} - Sent')
         LOGGER.debug(f'{request_pre} - {request.headers}')
-        request.read()
         LOGGER.debug(f'{request_pre} - {request.content}')
+        request.read()
 
     @staticmethod
     def _log_response(response):
@@ -100,7 +100,6 @@ class BaseSession:
             try:
                 response.raise_for_status()
             except httpx.HTTPStatusError as e:
-                e.response.read()
                 cls._convert_and_raise(e)
 
         return
