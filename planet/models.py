@@ -194,7 +194,6 @@ def _get_random_filename(content_type=None):
     extension = mimetypes.guess_extension(content_type or '') or ''
     characters = string.ascii_letters + '0123456789'
     letters = ''.join(random.sample(characters, 8))
-    name = 'planet-{}{}'.format(letters, extension)
     return name
 
 
