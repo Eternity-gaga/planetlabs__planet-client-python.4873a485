@@ -54,23 +54,24 @@ def _configure_logging(verbosity):
         verbosity -- user input for verbosity.
     Raises:
         click.BadParameter: on unexpected parameter input """
-    # make the user input string lowercase & strip leading/trailing spaces
-    verbosity_input = verbosity.lower()
-    verbosity_input = verbosity_input.strip()
-
-    if verbosity_input == 'warning':
-        log_level = logging.WARNING
-    elif verbosity_input == 'info':
-        log_level = logging.INFO
-    elif verbosity_input == 'debug':
-        log_level = logging.DEBUG
-    else:
-        raise click.BadParameter("please set verbosity to \
-            warning, info, or debug.")
+    verbosity = verbosity.lower()
+    levels = {
+        'warning': logging.WARNING,
+        'info': logging.INFO,
+        'debug': logging.DEBUG
+    }
+    
+    if verbosity not in levels:
+        raise click.BadParameter(
+            f'Unexpected verbosity: {verbosity}. '
+            'Expected one of: warning, info, debug'
+        )
+    
     logging.basicConfig(
-        stream=sys.stderr,
-        level=log_level,
-        format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+        level=levels[verbosity],
+        format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+        stream=sys.stderr
+    )
 
 
 main.add_command(auth.auth)  # type: ignore
