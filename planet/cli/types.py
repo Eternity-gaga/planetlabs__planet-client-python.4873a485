@@ -119,10 +119,23 @@ class DateTime(click.ParamType):
     name = 'datetime'
 
     def convert(self, value, param, ctx) -> datetime:
-        if not isinstance(value, datetime):
-            try:
-                value = io.str_to_datetime(value)
-            except exceptions.PlanetError as e:
-                self.fail(str(e))
-
-        return value
+        """Convert a string to a datetime object.
+        
+        Args:
+            value: String to convert to datetime
+            param: Click parameter context
+            ctx: Click context
+            
+        Returns:
+            datetime: Parsed datetime object
+            
+        Raises:
+            click.BadParameter: If the string cannot be converted to datetime
+        """
+        try:
+            return datetime.fromisoformat(value)
+        except ValueError:
+            self.fail(f'Could not parse datetime from "{value}". '
+                     'Expected ISO 8601 format (YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS).',
+                     param,
+                     ctx)
