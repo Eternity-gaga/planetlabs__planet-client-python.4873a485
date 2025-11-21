@@ -56,8 +56,6 @@ class SubscriptionsClient:
         self._session = session
 
         self._base_url = base_url or BASE_URL
-        if self._base_url.endswith('/'):
-            self._base_url = self._base_url[:-1]
 
     async def list_subscriptions(self,
                                  status: Optional[Sequence[str]] = None,
