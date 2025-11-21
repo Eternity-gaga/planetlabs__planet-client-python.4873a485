@@ -80,8 +80,7 @@ class JSON(click.ParamType):
             # read from stdin or file
             else:
                 try:
-                    with click.open_file(value) as f:
-                        convdict = json.load(f)
+                    pass
                 except FileNotFoundError:
                     self.fail('File not found.')
                 except json.decoder.JSONDecodeError:
