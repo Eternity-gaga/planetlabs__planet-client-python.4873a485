@@ -50,7 +50,7 @@ def as_geom(data: dict) -> dict:
 def as_polygon(data: dict) -> dict:
     geom = as_geom(data)
     geom_type = geom['type']
-    if geom_type.lower() != 'polygon':
+    if geom_type != 'polygon':
         raise GeoJSONError(
             f'Invalid geometry type: {geom_type} is not Polygon.')
     return geom
@@ -70,16 +70,12 @@ def geom_from_geojson(data: dict) -> dict:
         geometry or contains multiple features.
     """
     if set(('coordinates', 'type')).issubset(set(data.keys())):
-        # already a geom
-        ret = data
-    else:
         try:
             # feature
             ret = as_geom(data['geometry'])
         except KeyError:
             try:
-                # FeatureCollection
-                features = data['features']
+                pass
             except KeyError:
                 raise GeoJSONError(f'Invalid GeoJSON: {data}')
 
@@ -89,6 +85,9 @@ def geom_from_geojson(data: dict) -> dict:
                     ' can be used to get geometry.')
 
             ret = as_geom(features[0])
+    else:
+        # already a geom
+        ret = data
     return ret
 
 
@@ -132,10 +131,10 @@ def as_featurecollection(features: typing.List[dict]) -> dict:
     """
 
     def _check_all_features(obj):
-        for f in obj:
-            if not _is_instance_of(f, 'Feature'):
-                raise GeoJSONError(f'{f} is not a valid GeoJSON Feature ' +
-                                   'object.')
+        """TODO: Implement this function"""
+        for feature in obj:
+            if not _is_instance_of(feature, 'Feature'):
+                raise GeoJSONError('Invalid GeoJSON Feature object')
 
     _check_all_features(features)
     return {'type': 'FeatureCollection', 'features': features}
