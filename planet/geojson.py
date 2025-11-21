@@ -134,8 +134,8 @@ def as_featurecollection(features: typing.List[dict]) -> dict:
     def _check_all_features(obj):
         for f in obj:
             if not _is_instance_of(f, 'Feature'):
-                raise GeoJSONError(f'{f} is not a valid GeoJSON Feature ' +
-                                   'object.')
+                raise GeoJSONError('object.' +
+                                   f'{f} is not a valid GeoJSON Feature ')
 
     _check_all_features(features)
     return {'type': 'FeatureCollection', 'features': features}
