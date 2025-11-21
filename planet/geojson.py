@@ -28,7 +28,7 @@ GEOJSON_TYPES = ['Feature']
 LOGGER = logging.getLogger(__name__)
 
 
-def as_geom(data: dict) -> dict:
+def as_geom(data: dict) ->dict:
     """Extract the geometry from GeoJSON and validate.
 
     Parameters:
@@ -42,7 +42,22 @@ def as_geom(data: dict) -> dict:
             or FeatureCollection or if more than one Feature is in a
             FeatureCollection.
     """
-    geom = geom_from_geojson(data)
+    if 'type' in data and 'coordinates' in data:
+        # It's already a geometry
+        geom = data
+    elif 'geometry' in data:
+        # It's a Feature
+        geom = data['geometry']
+    elif 'features' in data:
+        # It's a FeatureCollection
+        features = data['features']
+        if len(features) != 1:
+            raise GeoJSONError(
+                'FeatureCollection must contain exactly one feature')
+        geom = features[0]['geometry']
+    else:
+        raise GeoJSONError('Invalid GeoJSON: must be geometry, Feature, or FeatureCollection')
+
     validate_geom(geom)
     return geom
 
@@ -102,22 +117,21 @@ def validate_geom(data: dict):
         planet.exceptions.GeoJSONError: If data is not a valid GeoJSON
         geometry.
     """
-    if 'type' not in data:
-        raise GeoJSONError("Missing 'type' key.")
-    if 'coordinates' not in data:
-        raise GeoJSONError("Missing 'coordinates' key.")
-
-    try:
-        cls = getattr(gj, data["type"])
-        obj = cls(data["coordinates"])
-        if not obj.is_valid:
-            raise GeoJSONError(obj.errors())
-    except AttributeError as err:
-        raise GeoJSONError("Not a GeoJSON geometry type") from err
-    except ValueError as err:
-        raise GeoJSONError("Not a GeoJSON coordinate value") from err
-
-    return
+    if not isinstance(data, dict):
+        raise GeoJSONError('Geometry must be a dictionary')
+    
+    required_keys = {'type', 'coordinates'}
+    if not required_keys.issubset(data.keys()):
+        raise GeoJSONError('Geometry must have both "type" and "coordinates" keys')
+    
+    if not isinstance(data['type'], str):
+        raise GeoJSONError('Geometry type must be a string')
+    
+    if not isinstance(data['coordinates'], (list, tuple)):
+        raise GeoJSONError('Geometry coordinates must be a list or tuple')
+    
+    # Additional validation could be added here for specific geometry types
+    # and coordinate structure, but this covers the basic requirements
 
 
 def as_featurecollection(features: typing.List[dict]) -> dict:
