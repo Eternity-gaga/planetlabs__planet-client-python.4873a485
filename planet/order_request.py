@@ -275,9 +275,8 @@ def azure_blob_storage(account: str,
     return {'azure_blob_storage': cloud_details}
 
 
-def google_cloud_storage(bucket: str,
-                         credentials: str,
-                         path_prefix: Optional[str] = None) -> dict:
+def google_cloud_storage(bucket: str, credentials: str, path_prefix:
+    Optional[str]=None) ->dict:
     """Google Cloud Storage configuration.
 
     Parameters:
