@@ -152,6 +152,3 @@ class AssetStatusBar(ProgressBar):
                 # If the bar is disabled, attempting to access self.bar.postfix
                 # will result in an error. In this case, just skip it.
                 pass
-
-        if self.bar is not None:
-            self.bar.refresh()
