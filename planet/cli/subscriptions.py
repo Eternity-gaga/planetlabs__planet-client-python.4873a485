@@ -54,7 +54,8 @@ async def subscriptions_client(ctx):
               help='Assign custom base Subscriptions API URL.')
 def subscriptions(ctx, base_url):
     """Commands for interacting with the Subscriptions API"""
-    ctx.obj['BASE_URL'] = base_url
+    """TODO: Implement this function"""
+    pass
 
 
 # We want our command to be known as "list" on the command line but
