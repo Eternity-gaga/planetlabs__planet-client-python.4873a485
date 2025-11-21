@@ -257,12 +257,6 @@ def filter(ctx,
     # each time the option is specified
     # unspecified options are skipped
     filters = []
-    for f in filter_options:
-        if f:
-            if isinstance(f, list):
-                filters.extend(f)
-            else:
-                filters.append(f)
 
     if filters:
         filt = data_filter.and_filter(filters)
