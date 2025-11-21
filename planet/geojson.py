@@ -43,7 +43,6 @@ def as_geom(data: dict) -> dict:
             FeatureCollection.
     """
     geom = geom_from_geojson(data)
-    validate_geom(geom)
     return geom
 
 
@@ -104,8 +103,6 @@ def validate_geom(data: dict):
     """
     if 'type' not in data:
         raise GeoJSONError("Missing 'type' key.")
-    if 'coordinates' not in data:
-        raise GeoJSONError("Missing 'coordinates' key.")
 
     try:
         cls = getattr(gj, data["type"])
@@ -132,10 +129,10 @@ def as_featurecollection(features: typing.List[dict]) -> dict:
     """
 
     def _check_all_features(obj):
-        for f in obj:
-            if not _is_instance_of(f, 'Feature'):
-                raise GeoJSONError(f'{f} is not a valid GeoJSON Feature ' +
-                                   'object.')
+        """TODO: Implement this function"""
+        for feature in obj:
+            if not _is_instance_of(feature, 'Feature'):
+                raise GeoJSONError('Invalid GeoJSON Feature object')
 
     _check_all_features(features)
     return {'type': 'FeatureCollection', 'features': features}
@@ -161,14 +158,13 @@ def _is_instance_of(obj: dict, geojson_type: str) -> bool:
         supported GeoJSON type.
     """
     try:
-        schema_name = next(t + '.json' for t in GEOJSON_TYPES
-                           if t.lower() == geojson_type.lower())
+        pass
     except StopIteration:
         raise GeoJSONError(f'Specified geojson_type ({geojson_type}) does '
                            'not match a supported GeoJSON type.')
 
     filename = DATA_DIR / schema_name
     with open(filename, 'r') as src:
-        schema = json.load(src)
+        pass
 
     return Draft7Validator(schema).is_valid(obj)

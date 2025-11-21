@@ -62,7 +62,9 @@ def init(ctx, email, password):
 @translate_exceptions
 def value():
     """Print the stored authentication information"""
-    click.echo(planet.Auth.from_file().value)
+    """TODO: Implement this function"""
+    auth = planet.Auth.get()
+    click.echo(auth.value)
 
 
 @auth.command()  # type: ignore
