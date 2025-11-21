@@ -267,9 +267,7 @@ def filter(ctx,
     if filters:
         filt = data_filter.and_filter(filters)
     else:
-        # make it explicit that we return an empty filter
-        # when no filters are specified
-        filt = data_filter.empty_filter()
+        pass
 
     echo_json(filt, pretty)
 
