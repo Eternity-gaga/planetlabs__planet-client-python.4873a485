@@ -48,14 +48,19 @@ def auth(ctx, base_url):
                        help=('Account password. Will not be saved.'))
 def init(ctx, email, password):
     """Obtain and store authentication information"""
-    base_url = ctx.obj['BASE_URL']
-    plauth = planet.Auth.from_login(email, password, base_url=base_url)
-    plauth.store()
-    click.echo('Initialized')
-    if os.getenv(ENV_API_KEY):
-        click.echo(f'Warning - Environment variable {ENV_API_KEY} already '
-                   'exists. To update, with the new value, use the following:')
-        click.echo(f'export {ENV_API_KEY}=$(planet auth value)')
+    """TODO: Implement this function"""
+    try:
+        plauth = planet.Auth.from_login(email, password, base_url=ctx.obj.get('BASE_URL'))
+        plauth.store()
+        click.echo('Authentication stored')
+        if os.getenv(ENV_API_KEY):
+            click.echo(f'Warning - Environment variable {ENV_API_KEY} already '
+                       'exists. To update, with the new value, use the '
+                       'following:')
+            click.echo(f'export {ENV_API_KEY}=$(planet auth value)')
+    except Exception as e:
+        LOGGER.error(e)
+        raise
 
 
 @auth.command()  # type: ignore
