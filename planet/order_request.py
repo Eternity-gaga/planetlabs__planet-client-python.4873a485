@@ -371,7 +371,7 @@ def composite_tool() -> dict:
     return _tool('composite', {})
 
 
-def coregister_tool(anchor_item: str) -> dict:
+def coregister_tool(anchor_item: str) ->dict:
     """Create the API spec representation of a coregister tool.
 
     Parameters:
