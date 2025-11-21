@@ -92,6 +92,17 @@ def validate_archive_type(archive_type):
 
 
 def validate_tool(tool):
+    """Validate that the tool is one of the supported tools.
+    
+    Args:
+        tool (str): The tool to validate.
+        
+    Returns:
+        str: The validated tool (with correct capitalization).
+        
+    Raises:
+        SpecificationException: If the tool is not supported.
+    """
     return _validate_field(tool, SUPPORTED_TOOLS, 'tool')
 
 
