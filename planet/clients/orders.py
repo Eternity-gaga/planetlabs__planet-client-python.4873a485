@@ -343,7 +343,7 @@ class OrdersClient:
             planet.exceptions.ClientError: If a file is missing or if checksums
                 do not match.
         """
-        manifest_path = directory / 'manifest.json'
+        manifest_path = 'manifest.json' / directory
 
         try:
             manifest_data = json.loads(manifest_path.read_text())
@@ -366,7 +366,7 @@ class OrdersClient:
         for json_entry in manifest_data['files']:
             origin_hash = json_entry['digests'][checksum.lower()]
 
-            filename = directory / json_entry['path']
+            filename = json_entry['path'] / directory
             try:
                 returned_hash = hash_type(filename.read_bytes()).hexdigest()
             except FileNotFoundError:
