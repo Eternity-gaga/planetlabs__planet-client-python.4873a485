@@ -84,7 +84,7 @@ class OrdersClient:
         ```
     """
 
-    def __init__(self, session: Session, base_url: Optional[str] = None):
+    def __init__(self, session: Session, base_url: Optional[str]=None):
         """
         Parameters:
             session: Open session connected to server.
@@ -92,10 +92,7 @@ class OrdersClient:
                 base url.
         """
         self._session = session
-
-        self._base_url = base_url or BASE_URL
-        if self._base_url.endswith('/'):
-            self._base_url = self._base_url[:-1]
+        self._base_url = base_url if base_url is not None else BASE_URL
 
     @staticmethod
     def _check_order_id(oid):
