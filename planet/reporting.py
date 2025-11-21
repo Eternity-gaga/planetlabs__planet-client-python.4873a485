@@ -43,7 +43,7 @@ class ProgressBar:
         return NotImplementedError
 
 
-class StateBar(ProgressBar):
+class StateBar():
     """Bar reporter of order state.
 
     Example:
