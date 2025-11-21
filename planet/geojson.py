@@ -28,7 +28,7 @@ GEOJSON_TYPES = ['Feature']
 LOGGER = logging.getLogger(__name__)
 
 
-def as_geom(data: dict) -> dict:
+def as_geom(data: dict) ->dict:
     """Extract the geometry from GeoJSON and validate.
 
     Parameters:
@@ -42,7 +42,22 @@ def as_geom(data: dict) -> dict:
             or FeatureCollection or if more than one Feature is in a
             FeatureCollection.
     """
-    geom = geom_from_geojson(data)
+    if 'type' in data and 'coordinates' in data:
+        # It's already a geometry
+        geom = data
+    elif 'geometry' in data:
+        # It's a Feature
+        geom = data['geometry']
+    elif 'features' in data:
+        # It's a FeatureCollection
+        features = data['features']
+        if len(features) != 1:
+            raise GeoJSONError(
+                'FeatureCollection must contain exactly one feature')
+        geom = features[0]['geometry']
+    else:
+        raise GeoJSONError('Invalid GeoJSON: must be geometry, Feature, or FeatureCollection')
+
     validate_geom(geom)
     return geom
 
