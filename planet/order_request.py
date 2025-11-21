@@ -132,9 +132,8 @@ def product(item_ids: List[str],
     return product_dict
 
 
-def notifications(email: Optional[bool] = None,
-                  webhook_url: Optional[str] = None,
-                  webhook_per_order: Optional[bool] = None) -> dict:
+def notifications(email: Optional[bool]=None, webhook_url: Optional[str]=
+    None, webhook_per_order: Optional[bool]=None) ->dict:
     """Notifications description for an order detail.
 
     Parameters:
@@ -143,23 +142,19 @@ def notifications(email: Optional[bool] = None,
         webhook_per_order: Request a single webhook call per order instead
             of one call per each delivered item.
     """
-    notifications_dict: Dict[str, Union[dict, bool]] = {}
-
-    if webhook_url:
-        webhook_dict: Dict[str, Union[str, bool]] = {
-            'url': webhook_url,
+    config: Dict[str, Any] = {}
+    
+    if email is not None:
+        config['email'] = email
+        
+    if webhook_url is not None:
+        config['webhook'] = {
+            'url': webhook_url
         }
         if webhook_per_order is not None:
-            wpo: bool = webhook_per_order
-            webhook_dict['per_order'] = wpo
-
-        notifications_dict['webhook'] = webhook_dict
-
-    if email is not None:
-        val: bool = email
-        notifications_dict['email'] = val
-
-    return notifications_dict
+            config['webhook']['per_order'] = webhook_per_order
+            
+    return config
 
 
 def delivery(archive_type: Optional[str] = None,
