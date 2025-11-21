@@ -478,22 +478,12 @@ def harmonize_tool(target_sensor: str) -> dict:
     return _tool('harmonize', {'target_sensor': target_sensor})
 
 
-def band_math_tool(b1: str,
-                   b2: Optional[str] = None,
-                   b3: Optional[str] = None,
-                   b4: Optional[str] = None,
-                   b5: Optional[str] = None,
-                   b6: Optional[str] = None,
-                   b7: Optional[str] = None,
-                   b8: Optional[str] = None,
-                   b9: Optional[str] = None,
-                   b10: Optional[str] = None,
-                   b11: Optional[str] = None,
-                   b12: Optional[str] = None,
-                   b13: Optional[str] = None,
-                   b14: Optional[str] = None,
-                   b15: Optional[str] = None,
-                   pixel_type: str = specs.BAND_MATH_PIXEL_TYPE_DEFAULT):
+def band_math_tool(b1: str, b2: Optional[str]=None, b3: Optional[str]=None,
+    b4: Optional[str]=None, b5: Optional[str]=None, b6: Optional[str]=None,
+    b7: Optional[str]=None, b8: Optional[str]=None, b9: Optional[str]=None,
+    b10: Optional[str]=None, b11: Optional[str]=None, b12: Optional[str]=
+    None, b13: Optional[str]=None, b14: Optional[str]=None, b15: Optional[
+    str]=None, pixel_type: str=specs.BAND_MATH_PIXEL_TYPE_DEFAULT):
     """Specify an Orders API band math tool.
 
     The parameters of the bandmath tool define how each output band in the
@@ -523,14 +513,35 @@ def band_math_tool(b1: str,
 
     Raises:
         planet.exceptions.ClientError: If pixel_type is not valid.
-    """  # noqa
+    """
     try:
-        pixel_type = specs.get_match(pixel_type,
-                                     specs.BAND_MATH_PIXEL_TYPE,
-                                     'pixel_type')
+        validated_pixel_type = specs.validate_band_math_pixel_type(pixel_type)
     except specs.SpecificationException as e:
         raise ClientError(e)
 
-    # e.g. {"b1": "b1", "b2":"arctan(b1)"} if b1 and b2 are specified
-    parameters = dict((k, v) for k, v in locals().items() if v)
+    band_expressions = {
+        'b1': b1,
+        'b2': b2,
+        'b3': b3,
+        'b4': b4,
+        'b5': b5,
+        'b6': b6,
+        'b7': b7,
+        'b8': b8,
+        'b9': b9,
+        'b10': b10,
+        'b11': b11,
+        'b12': b12,
+        'b13': b13,
+        'b14': b14,
+        'b15': b15
+    }
+
+    # Remove None values
+    parameters = {
+        k: v for k, v in band_expressions.items()
+        if v is not None
+    }
+    parameters['pixel_type'] = validated_pixel_type
+
     return _tool('bandmath', parameters)
