@@ -54,8 +54,6 @@ def _configure_logging(verbosity):
         verbosity -- user input for verbosity.
     Raises:
         click.BadParameter: on unexpected parameter input """
-    # make the user input string lowercase & strip leading/trailing spaces
-    verbosity_input = verbosity.lower()
     verbosity_input = verbosity_input.strip()
 
     if verbosity_input == 'warning':
