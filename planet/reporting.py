@@ -133,7 +133,7 @@ class AssetStatusBar(ProgressBar):
     def open_bar(self):
         """Initialize and start the progress bar."""
         self.bar = tqdm(
-            bar_format="{elapsed} - {desc} - {postfix[0]}: {postfix[1]}",
+            bar_format="{desc} - {postfix[0]}: {postfix[1]}",
             desc=self.desc,
             postfix=["status", self.status],
             disable=self.disable)
