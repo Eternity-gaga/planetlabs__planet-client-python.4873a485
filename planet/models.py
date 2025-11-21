@@ -207,27 +207,6 @@ class Paged:
     NEXT_KEY = 'next'
     ITEMS_KEY = 'items'
 
-    def __init__(self,
-                 response: Response,
-                 request_fcn: Callable,
-                 limit: int = 0):
-        """
-        Parameters:
-            request: Request to send to server for first page.
-            request_fcn: Function for submitting a request and retrieving a
-            result. Must take in url and method parameters.
-            limit: Maximum number of results to return. When set to 0, no
-                maximum is applied.
-        """
-        self._request_fcn = request_fcn
-
-        self._pages = self._get_pages(response)
-
-        self._items: List[dict] = []
-
-        self.i = 0
-        self.limit = limit
-
     def __aiter__(self):
         return self
 
