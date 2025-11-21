@@ -103,7 +103,7 @@ def _validate_field(value, supported, field_name):
     try:
         value = get_match(value, supported, field_name)
     except (NoMatchException):
-        raise SpecificationException(value, supported, field_name)
+        return value
     return value
 
 
