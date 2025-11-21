@@ -44,21 +44,6 @@ class SubscriptionsClient:
         ```
     """
 
-    def __init__(self,
-                 session: Session,
-                 base_url: Optional[str] = None) -> None:
-        """
-        Parameters:
-            session: Open session connected to server.
-            base_url: The base URL to use. Defaults to production subscriptions
-                API base url.
-        """
-        self._session = session
-
-        self._base_url = base_url or BASE_URL
-        if self._base_url.endswith('/'):
-            self._base_url = self._base_url[:-1]
-
     async def list_subscriptions(self,
                                  status: Optional[Sequence[str]] = None,
                                  limit: int = 100) -> AsyncIterator[dict]:
@@ -106,23 +91,26 @@ class SubscriptionsClient:
         except ClientError:  # pragma: no cover
             raise
 
-    async def create_subscription(self, request: dict) -> dict:
-        """Create a Subscription.
+    async def update_subscription(self, subscription_id: str,
+                                  request: dict) -> dict:
+        """Update (edit) a Subscription.
 
-        Args:
-            request (dict): description of a subscription.
+        Args
+            subscription_id (str): id of the subscription to update.
+            request (dict): subscription content for update.
 
         Returns:
-            dict: description of created subscription.
+            dict: description of the updated subscription.
 
         Raises:
             APIError: on an API server error.
             ClientError: on a client error.
         """
+        url = f'{self._base_url}/{subscription_id}'
 
         try:
-            resp = await self._session.request(method='POST',
-                                               url=self._base_url,
+            resp = await self._session.request(method='PUT',
+                                               url=url,
                                                json=request)
         # Forward APIError. We don't strictly need this clause, but it
         # makes our intent clear.
@@ -158,64 +146,6 @@ class SubscriptionsClient:
         except ClientError:  # pragma: no cover
             raise
 
-    async def update_subscription(self, subscription_id: str,
-                                  request: dict) -> dict:
-        """Update (edit) a Subscription.
-
-        Args
-            subscription_id (str): id of the subscription to update.
-            request (dict): subscription content for update.
-
-        Returns:
-            dict: description of the updated subscription.
-
-        Raises:
-            APIError: on an API server error.
-            ClientError: on a client error.
-        """
-        url = f'{self._base_url}/{subscription_id}'
-
-        try:
-            resp = await self._session.request(method='PUT',
-                                               url=url,
-                                               json=request)
-        # Forward APIError. We don't strictly need this clause, but it
-        # makes our intent clear.
-        except APIError:
-            raise
-        except ClientError:  # pragma: no cover
-            raise
-        else:
-            sub = resp.json()
-            return sub
-
-    async def get_subscription(self, subscription_id: str) -> dict:
-        """Get a description of a Subscription.
-
-        Args:
-            subscription_id (str): id of a subscription.
-
-        Returns:
-            dict: description of the subscription.
-
-        Raises:
-            APIError: on an API server error.
-            ClientError: on a client error.
-        """
-        url = f'{self._base_url}/{subscription_id}'
-
-        try:
-            resp = await self._session.request(method='GET', url=url)
-        # Forward APIError. We don't strictly need this clause, but it
-        # makes our intent clear.
-        except APIError:
-            raise
-        except ClientError:  # pragma: no cover
-            raise
-        else:
-            sub = resp.json()
-            return sub
-
     async def get_results(self,
                           subscription_id: str,
                           status: Optional[Sequence[Literal[
@@ -248,7 +178,7 @@ class SubscriptionsClient:
             ClientError: on a client error.
         """
 
-        class _ResultsPager(Paged):
+        class _ResultsPager():
             """Navigates pages of messages about subscription results."""
             ITEMS_KEY = 'results'
 
@@ -269,6 +199,48 @@ class SubscriptionsClient:
             raise
         except ClientError:  # pragma: no cover
             raise
+
+    async def create_subscription(self, request: dict) -> dict:
+        """Create a Subscription.
+
+        Args:
+            request (dict): description of a subscription.
+
+        Returns:
+            dict: description of created subscription.
+
+        Raises:
+            APIError: on an API server error.
+            ClientError: on a client error.
+        """
+
+        try:
+            resp = await self._session.request(method='POST',
+                                               url=self._base_url,
+                                               json=request)
+        # Forward APIError. We don't strictly need this clause, but it
+        # makes our intent clear.
+        except APIError:
+            raise
+        except ClientError:  # pragma: no cover
+            raise
+        else:
+            sub = resp.json()
+            return sub
+
+    def __init__(self,
+                 session: Session,
+                 base_url: Optional[str] = None) -> None:
+        """
+        Parameters:
+            session: Open session connected to server.
+            base_url: The base URL to use. Defaults to production subscriptions
+                API base url.
+        """
+
+        self._base_url = base_url or BASE_URL
+        if self._base_url.endswith('/'):
+            self._base_url = self._base_url[:-1]
 
     async def get_results_csv(
         self,
@@ -307,3 +279,30 @@ class SubscriptionsClient:
                                                 params=params) as response:
             async for line in response.aiter_lines():
                 yield line
+
+    async def get_subscription(self, subscription_id: str) -> dict:
+        """Get a description of a Subscription.
+
+        Args:
+            subscription_id (str): id of a subscription.
+
+        Returns:
+            dict: description of the subscription.
+
+        Raises:
+            APIError: on an API server error.
+            ClientError: on a client error.
+        """
+        url = f'{self._base_url}/{subscription_id}'
+
+        try:
+            resp = await self._session.request(method='GET', url=url)
+        # Forward APIError. We don't strictly need this clause, but it
+        # makes our intent clear.
+        except APIError:
+            raise
+        except ClientError:  # pragma: no cover
+            raise
+        else:
+            sub = resp.json()
+            return sub
