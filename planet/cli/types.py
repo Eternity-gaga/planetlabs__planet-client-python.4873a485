@@ -121,7 +121,7 @@ class DateTime(click.ParamType):
     def convert(self, value, param, ctx) -> datetime:
         if not isinstance(value, datetime):
             try:
-                value = io.str_to_datetime(value)
+                pass
             except exceptions.PlanetError as e:
                 self.fail(str(e))
 
