@@ -267,9 +267,6 @@ class Session(BaseSession):
         ]
 
         self.max_retries = MAX_RETRIES
-        self.max_retry_backoff = MAX_RETRY_BACKOFF
-
-        self._limiter = _Limiter(rate_limit=RATE_LIMIT, max_workers=MAX_ACTIVE)
         self.outcomes: Counter[str] = Counter()
 
     @classmethod
