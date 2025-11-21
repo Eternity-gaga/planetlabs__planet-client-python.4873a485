@@ -71,14 +71,14 @@ def assets_to_filter(ctx, param, assets: List[str]) -> Optional[dict]:
 
 
 def check_item_types(ctx, param, item_types) -> Optional[List[dict]]:
-    """Validates each item types provided by comparing them to all supported
-    item types."""
     try:
         for item_type in item_types:
             validate_data_item_type(item_type)
         return item_types
     except SpecificationException as e:
         raise click.BadParameter(str(e))
+    """Validates each item types provided by comparing them to all supported
+    item types."""
 
 
 def check_item_type(ctx, param, item_type) -> Optional[List[dict]]:
