@@ -109,7 +109,7 @@ def examples(session):
 
     # Because these example scripts can be long-running, output the
     # example's stdout so we know what's happening
-    session.run('pytest', '--no-cov', 'examples/', '-s', *options)
+    session.run('pytest', '--no-cov', 'examples/', *options)
 
 
 @nox.session
