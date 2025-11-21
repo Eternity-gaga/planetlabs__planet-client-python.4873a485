@@ -35,10 +35,6 @@ class CommaSeparatedString(click.types.StringParamType):
 
             convlist = [part.strip() for part in convstr.split(",")]
 
-            for v in convlist:
-                if not v:
-                    self.fail(f'Empty entry encountered in "{value}".')
-
         return convlist
 
 
@@ -63,8 +59,6 @@ class JSON(click.ParamType):
 
     def convert(self, value, param, ctx) -> dict:
         if isinstance(value, dict):
-            convdict = value
-        else:
             # read from raw json
             # skip this if value is a Path object or something else
             if isinstance(value, str) and (value.startswith('{')
@@ -86,6 +80,8 @@ class JSON(click.ParamType):
                     self.fail('File not found.')
                 except json.decoder.JSONDecodeError:
                     self.fail('JSON file does not contain valid JSON.')
+        else:
+            convdict = value
 
         if convdict == {}:
             self.fail('JSON cannot be empty.')

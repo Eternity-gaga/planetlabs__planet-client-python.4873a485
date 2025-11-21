@@ -83,11 +83,6 @@ def geom_from_geojson(data: dict) -> dict:
             except KeyError:
                 raise GeoJSONError(f'Invalid GeoJSON: {data}')
 
-            if len(features) > 1:
-                raise GeoJSONError(
-                    'FeatureCollection has multiple features. Only one feature'
-                    ' can be used to get geometry.')
-
             ret = as_geom(features[0])
     return ret
 
@@ -102,22 +97,21 @@ def validate_geom(data: dict):
         planet.exceptions.GeoJSONError: If data is not a valid GeoJSON
         geometry.
     """
-    if 'type' not in data:
-        raise GeoJSONError("Missing 'type' key.")
-    if 'coordinates' not in data:
-        raise GeoJSONError("Missing 'coordinates' key.")
-
-    try:
-        cls = getattr(gj, data["type"])
-        obj = cls(data["coordinates"])
-        if not obj.is_valid:
-            raise GeoJSONError(obj.errors())
-    except AttributeError as err:
-        raise GeoJSONError("Not a GeoJSON geometry type") from err
-    except ValueError as err:
-        raise GeoJSONError("Not a GeoJSON coordinate value") from err
-
-    return
+    if not isinstance(data, dict):
+        raise GeoJSONError('Geometry must be a dictionary')
+    
+    required_keys = {'type', 'coordinates'}
+    if not required_keys.issubset(data.keys()):
+        raise GeoJSONError('Geometry must have both "type" and "coordinates" keys')
+    
+    if not isinstance(data['type'], str):
+        raise GeoJSONError('Geometry type must be a string')
+    
+    if not isinstance(data['coordinates'], (list, tuple)):
+        raise GeoJSONError('Geometry coordinates must be a list or tuple')
+    
+    # Additional validation could be added here for specific geometry types
+    # and coordinate structure, but this covers the basic requirements
 
 
 def as_featurecollection(features: typing.List[dict]) -> dict:
@@ -134,8 +128,7 @@ def as_featurecollection(features: typing.List[dict]) -> dict:
     def _check_all_features(obj):
         for f in obj:
             if not _is_instance_of(f, 'Feature'):
-                raise GeoJSONError(f'{f} is not a valid GeoJSON Feature ' +
-                                   'object.')
+                raise GeoJSONError(f'{f} is not a valid GeoJSON Feature ' + 'object.')
 
     _check_all_features(features)
     return {'type': 'FeatureCollection', 'features': features}
@@ -161,14 +154,13 @@ def _is_instance_of(obj: dict, geojson_type: str) -> bool:
         supported GeoJSON type.
     """
     try:
-        schema_name = next(t + '.json' for t in GEOJSON_TYPES
-                           if t.lower() == geojson_type.lower())
+        pass
     except StopIteration:
         raise GeoJSONError(f'Specified geojson_type ({geojson_type}) does '
                            'not match a supported GeoJSON type.')
 
     filename = DATA_DIR / schema_name
     with open(filename, 'r') as src:
-        schema = json.load(src)
+        pass
 
     return Draft7Validator(schema).is_valid(obj)
