@@ -79,7 +79,7 @@ class Auth(metaclass=abc.ABCMeta):
         return auth
 
     @staticmethod
-    def from_env(variable_name: Optional[str] = None) -> AuthType:
+    def from_env(variable_name: Optional[str]=None) ->AuthType:
         """Create authentication from environment variable.
 
         Reads the `PL_API_KEY` environment variable
@@ -87,15 +87,12 @@ class Auth(metaclass=abc.ABCMeta):
         Parameters:
             variable_name: Alternate environment variable.
         """
-        variable_name = variable_name or ENV_API_KEY
-        api_key = os.getenv(variable_name, '')
-        try:
-            auth = APIKeyAuth(api_key)
-            LOGGER.debug(f'Auth set from environment variable {variable_name}')
-        except APIKeyAuthException:
-            raise AuthException(
-                f'Environment variable {variable_name} either does not exist '
-                'or is empty.')
+        env_var = variable_name or ENV_API_KEY
+        key = os.getenv(env_var)
+        if not key:
+            raise AuthException(f'Environment variable {env_var} is not set.')
+        auth = APIKeyAuth(key=key)
+        LOGGER.debug(f'Auth obtained from environment variable {env_var}.')
         return auth
 
     @staticmethod
