@@ -47,12 +47,23 @@ def as_geom(data: dict) -> dict:
     return geom
 
 
-def as_polygon(data: dict) -> dict:
-    geom = as_geom(data)
-    geom_type = geom['type']
-    if geom_type.lower() != 'polygon':
-        raise GeoJSONError(
-            f'Invalid geometry type: {geom_type} is not Polygon.')
+def as_polygon(data: dict) ->dict:
+    """Extract a polygon geometry from GeoJSON and validate.
+
+    Parameters:
+        data: GeoJSON geometry, Feature, or FeatureCollection.
+
+    Returns:
+        GeoJSON polygon geometry.
+
+    Raises:
+        GeoJSONError: If data is not valid GeoJSON geometry, Feature,
+            or FeatureCollection, or if the geometry is not a Polygon.
+    """
+    geom = geom_from_geojson(data)
+    validate_geom(geom)
+    if geom['type'] != 'Polygon':
+        raise GeoJSONError(f"Geometry must be a Polygon, got {geom['type']}")
     return geom
 
 
