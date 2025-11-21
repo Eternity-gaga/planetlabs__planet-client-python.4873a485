@@ -43,7 +43,6 @@ def as_geom(data: dict) -> dict:
             FeatureCollection.
     """
     geom = geom_from_geojson(data)
-    validate_geom(geom)
     return geom
 
 
