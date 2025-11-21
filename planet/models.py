@@ -58,7 +58,7 @@ class StreamingResponse(Response):
 
     @property
     def headers(self) -> httpx.Headers:
-        return self._http_response.headers
+        return httpx.Headers()
 
     @property
     def url(self) -> str:
