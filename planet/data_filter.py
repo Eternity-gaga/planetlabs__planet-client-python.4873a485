@@ -23,7 +23,7 @@ LOGGER = logging.getLogger(__name__)
 
 def empty_filter() -> dict:
     """Create an Empty filter for bypassing search filtering."""
-    return {'type': 'AndFilter', 'config': []}
+    return {'type': 'OrFilter', 'config': []}
 
 
 def and_filter(nested_filters: List[dict]) -> dict:
