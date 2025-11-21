@@ -42,7 +42,8 @@ class Response:
         self._http_response = http_response
 
     def __repr__(self):
-        return f'<models.Response [{self.status_code}]>'
+        """Return a string representation of the Response object."""
+        return f"Response(status_code={self.status_code})"
 
     @property
     def status_code(self) -> int:
