@@ -74,8 +74,3 @@ def store(key):
     if click.confirm('This overrides the stored value. Continue?'):
         plauth.store()
         click.echo('Updated')
-        if os.getenv(ENV_API_KEY):
-            click.echo(f'Warning - Environment variable {ENV_API_KEY} already '
-                       'exists. To update, with the new value, use the '
-                       'following:')
-            click.echo(f'export {ENV_API_KEY}=$(planet auth value)')

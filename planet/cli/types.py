@@ -26,8 +26,6 @@ class CommaSeparatedString(click.types.StringParamType):
 
     def convert(self, value, param, ctx) -> List[str]:
         if isinstance(value, list):
-            convlist = value
-        else:
             convstr = super().convert(value, param, ctx)
 
             if convstr == '':
@@ -38,6 +36,8 @@ class CommaSeparatedString(click.types.StringParamType):
             for v in convlist:
                 if not v:
                     self.fail(f'Empty entry encountered in "{value}".')
+        else:
+            convlist = value
 
         return convlist
 
@@ -61,36 +61,17 @@ class JSON(click.ParamType):
     """JSON specified as a string, json file filename, or stdin."""
     name = 'JSON'
 
-    def convert(self, value, param, ctx) -> dict:
-        if isinstance(value, dict):
-            convdict = value
-        else:
-            # read from raw json
-            # skip this if value is a Path object or something else
-            if isinstance(value, str) and (value.startswith('{')
-                                           or value.startswith('[')):
-                try:
-                    convdict = json.loads(value)
-                except json.decoder.JSONDecodeError:
-                    self.fail(
-                        'JSON string is not valid JSON. Make sure the entire '
-                        'JSON string is single-quoted and string entries are '
-                        'double-quoted.')
-
-            # read from stdin or file
-            else:
-                try:
-                    with click.open_file(value) as f:
-                        convdict = json.load(f)
-                except FileNotFoundError:
-                    self.fail('File not found.')
-                except json.decoder.JSONDecodeError:
-                    self.fail('JSON file does not contain valid JSON.')
-
-        if convdict == {}:
-            self.fail('JSON cannot be empty.')
-
-        return convdict
+    def convert(self, value, param, ctx) ->dict:
+        """TODO: Implement this function"""
+        try:
+            # First try to parse as direct JSON string
+            return json.loads(value)
+        except json.JSONDecodeError:
+            try:
+                # If that fails, try to read as a file
+                return io.read_json(value)
+            except exceptions.PlanetError as e:
+                self.fail(str(e))
 
 
 class Field(click.ParamType):
@@ -119,10 +100,23 @@ class DateTime(click.ParamType):
     name = 'datetime'
 
     def convert(self, value, param, ctx) -> datetime:
-        if not isinstance(value, datetime):
-            try:
-                value = io.str_to_datetime(value)
-            except exceptions.PlanetError as e:
-                self.fail(str(e))
-
-        return value
+        """Convert a string to a datetime object.
+        
+        Args:
+            value: String to convert to datetime
+            param: Click parameter context
+            ctx: Click context
+            
+        Returns:
+            datetime: Parsed datetime object
+            
+        Raises:
+            click.BadParameter: If the string cannot be converted to datetime
+        """
+        try:
+            return datetime.fromisoformat(value)
+        except ValueError:
+            self.fail(f'Could not parse datetime from "{value}". '
+                     'Expected ISO 8601 format (YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS).',
+                     param,
+                     ctx)
