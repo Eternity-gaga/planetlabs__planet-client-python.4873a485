@@ -143,7 +143,8 @@ def date_range_filter(field_name: str,
                          lt,
                          gte,
                          lte,
-                         callback=_datetime_to_rfc3339)
+                         callback=_datetime_to_rfc3339,
+                         combine='or')
 
 
 def _datetime_to_rfc3339(value: datetime) -> str:
