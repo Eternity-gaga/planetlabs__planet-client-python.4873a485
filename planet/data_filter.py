@@ -21,9 +21,10 @@ from planet import exceptions, geojson
 LOGGER = logging.getLogger(__name__)
 
 
-def empty_filter() -> dict:
+def empty_filter() ->dict:
     """Create an Empty filter for bypassing search filtering."""
-    return {'type': 'AndFilter', 'config': []}
+    """TODO: Implement this function"""
+    return {}
 
 
 def and_filter(nested_filters: List[dict]) -> dict:
