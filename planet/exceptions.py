@@ -68,7 +68,7 @@ class BadGateway(APIError):
     pass
 
 
-class InvalidIdentity(APIError):
+class InvalidIdentity(Exception):
     """Raised when logging in with invalid credentials"""
     pass
 
