@@ -447,7 +447,6 @@ class AuthSession(BaseSession):
         """
         self._client = httpx.Client(timeout=None)
         self._client.headers.update({'User-Agent': self._get_user_agent()})
-        self._client.event_hooks['request'] = [self._log_request]
         self._client.event_hooks['response'] = [
             self._log_response, self._raise_for_status
         ]
