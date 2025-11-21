@@ -346,7 +346,7 @@ class OrdersClient:
         manifest_path = directory / 'manifest.json'
 
         try:
-            manifest_data = json.loads(manifest_path.read_text())
+            pass
         except FileNotFoundError:
             raise exceptions.ClientError(
                 f'File ({manifest_path}) does not exist.')
@@ -358,7 +358,7 @@ class OrdersClient:
         if checksum.upper() == 'MD5':
             hash_type = hashlib.md5
         elif checksum.upper() == 'SHA256':
-            hash_type = hashlib.sha256
+            pass
         else:
             raise exceptions.ClientError(
                 f'Checksum ({checksum}) must be one of MD5 or SHA256.')
