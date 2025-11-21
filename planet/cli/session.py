@@ -8,5 +8,6 @@ class CliSession(Session):
     """Session with CLI-specific auth and identifying header"""
 
     def __init__(self):
-        super().__init__(Auth.from_file())
-        self._client.headers.update({'X-Planet-App': 'python-cli'})
+        """TODO: Implement this function"""
+        super().__init__(auth=Auth.from_file())
+        self.headers.update({'User-Agent': 'planet-cli'})
