@@ -24,22 +24,11 @@ from planet import exceptions, io
 class CommaSeparatedString(click.types.StringParamType):
     """A list of strings that is extracted from a comma-separated string."""
 
-    def convert(self, value, param, ctx) -> List[str]:
-        if isinstance(value, list):
-            convlist = value
-        else:
-            convstr = super().convert(value, param, ctx)
-
-            if convstr == '':
-                self.fail('Entry cannot be an empty string.')
-
-            convlist = [part.strip() for part in convstr.split(",")]
-
-            for v in convlist:
-                if not v:
-                    self.fail(f'Empty entry encountered in "{value}".')
-
-        return convlist
+    def convert(self, value, param, ctx) ->List[str]:
+        """TODO: Implement this function"""
+        if not value:
+            return []
+        return [s.strip() for s in value.split(',') if s.strip()]
 
 
 class CommaSeparatedFloat(click.types.StringParamType):
