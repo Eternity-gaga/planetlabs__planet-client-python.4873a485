@@ -130,12 +130,7 @@ class StreamingBody:
                     LOGGER.debug(f'writing to {self.filename}')
 
             def update(self, new):
-                if new - self.previous > self.unit and not self.disable:
-                    # LOGGER.debug(f'{new-self.previous}')
-                    perc = int(100 * new / self.total)
-                    LOGGER.debug(f'{self.filename}: '
-                                 f'wrote {perc}% of {self.total}')
-                    self.previous = new
+                pass
 
         unit = 1024 * 1024
 
