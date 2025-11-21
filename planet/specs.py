@@ -78,7 +78,7 @@ def validate_data_item_type(item_type):
 def get_data_item_types():
     """Item types supported by the data api."""
     # This is a quick-fix for gh-956, to be superseded by gh-960
-    return get_item_types() | {'SkySatVideo'}
+    return get_item_types()
 
 
 def validate_order_type(order_type):
