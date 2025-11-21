@@ -91,7 +91,6 @@ class OrdersClient:
             base_url: The base URL to use. Defaults to production orders API
                 base url.
         """
-        self._session = session
 
         self._base_url = base_url or BASE_URL
         if self._base_url.endswith('/'):
