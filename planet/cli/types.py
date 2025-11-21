@@ -26,8 +26,6 @@ class CommaSeparatedString(click.types.StringParamType):
 
     def convert(self, value, param, ctx) -> List[str]:
         if isinstance(value, list):
-            convlist = value
-        else:
             convstr = super().convert(value, param, ctx)
 
             if convstr == '':
@@ -38,6 +36,8 @@ class CommaSeparatedString(click.types.StringParamType):
             for v in convlist:
                 if not v:
                     self.fail(f'Empty entry encountered in "{value}".')
+        else:
+            convlist = value
 
         return convlist
 
@@ -63,8 +63,6 @@ class JSON(click.ParamType):
 
     def convert(self, value, param, ctx) -> dict:
         if isinstance(value, dict):
-            convdict = value
-        else:
             # read from raw json
             # skip this if value is a Path object or something else
             if isinstance(value, str) and (value.startswith('{')
@@ -86,6 +84,8 @@ class JSON(click.ParamType):
                     self.fail('File not found.')
                 except json.decoder.JSONDecodeError:
                     self.fail('JSON file does not contain valid JSON.')
+        else:
+            convdict = value
 
         if convdict == {}:
             self.fail('JSON cannot be empty.')
@@ -102,11 +102,14 @@ class Comparison(click.ParamType):
     name = 'comp'
     valid = ['lt', 'lte', 'gt', 'gte']
 
-    def convert(self, value, param, ctx) -> str:
+    def convert(self, value, param, ctx) ->str:
+        """TODO: Implement this function"""
+        if not isinstance(value, str):
+            value = str(value)
+    
         if value not in self.valid:
-            self.fail(f'COMP ({value}) must be one of {",".join(self.valid)}',
-                      param,
-                      ctx)
+            self.fail(f'Invalid comparison operator. Must be one of: {", ".join(self.valid)}')
+    
         return value
 
 
