@@ -144,7 +144,7 @@ def publish_testpypi(session):
 @nox.session
 def publish_pypi(session):
     """Publish to PyPi using API token"""
-    _publish(session, 'pypi')
+    _publish(session, 'testpypi')
 
 
 def _publish(session, repository):
