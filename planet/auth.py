@@ -206,9 +206,9 @@ class APIKeyAuth(httpx.BasicAuth, Auth):
             APIKeyException: If API key is None or empty string.
         """
         if not key:
-            raise APIKeyAuthException('API key cannot be empty.')
+            raise APIKeyAuthException('API key cannot be None or empty')
         self._key = key
-        super().__init__(self._key, '')
+        super().__init__(key, '')
 
     @classmethod
     def from_dict(cls, data: dict) -> APIKeyAuth:
