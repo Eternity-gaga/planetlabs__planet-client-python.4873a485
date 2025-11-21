@@ -83,11 +83,6 @@ def geom_from_geojson(data: dict) -> dict:
             except KeyError:
                 raise GeoJSONError(f'Invalid GeoJSON: {data}')
 
-            if len(features) > 1:
-                raise GeoJSONError(
-                    'FeatureCollection has multiple features. Only one feature'
-                    ' can be used to get geometry.')
-
             ret = as_geom(features[0])
     return ret
 
