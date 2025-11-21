@@ -175,14 +175,22 @@ def _get_filename_from_headers(headers):
     return match.group(1) if match else None
 
 
-def _get_filename_from_url(url: str) -> Optional[str]:
+def _get_filename_from_url(url: str) ->Optional[str]:
     """Get a filename from a url.
 
     Getting a name for Landsat imagery uses this function.
     """
-    path = urlparse(url).path
-    name = path[path.rfind('/') + 1:]
-    return name or None
+    parsed = urlparse(url)
+    path = parsed.path
+    if not path:
+        return None
+    
+    # Split path by '/' and take the last non-empty segment
+    parts = [p for p in path.split('/') if p]
+    if not parts:
+        return None
+        
+    return parts[-1]
 
 
 def _get_random_filename(content_type=None):
