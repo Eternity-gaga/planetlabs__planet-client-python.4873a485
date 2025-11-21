@@ -304,7 +304,7 @@ def permission_filter() -> dict:
     The PermissionFilter limits results to items that a user has permission to
     download.
     """
-    return {'type': 'PermissionFilter', 'config': ['assets:download']}
+    return {'type': 'PermissionFilter', 'config': ['assets:view']}
 
 
 def std_quality_filter() -> dict:
