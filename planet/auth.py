@@ -206,23 +206,23 @@ class APIKeyAuth(httpx.BasicAuth, Auth):
             APIKeyException: If API key is None or empty string.
         """
         if not key:
-            raise APIKeyAuthException('API key cannot be empty.')
-        self._key = key
-        super().__init__(self._key, '')
+            raise APIKeyAuthException('API key cannot be None or empty')
+        super().__init__(key, key)
 
     @classmethod
-    def from_dict(cls, data: dict) -> APIKeyAuth:
+    def from_dict(cls, data: dict) ->APIKeyAuth:
         """Instantiate APIKeyAuth from a dict."""
-        api_key = data[cls.DICT_KEY]
-        return cls(api_key)
+        key = data[cls.DICT_KEY]
+        return cls(key)
 
     def to_dict(self):
         """Represent APIKeyAuth as a dict."""
-        return {self.DICT_KEY: self._key}
+        return {self.DICT_KEY: self.value}
 
     @property
     def value(self):
-        return self._key
+        """Return the API key value."""
+        return self.username
 
 
 class _SecretFile:
