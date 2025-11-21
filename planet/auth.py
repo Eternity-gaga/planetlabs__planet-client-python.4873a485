@@ -243,8 +243,7 @@ class _SecretFile:
             secrets_to_write.update(contents)
         except (FileNotFoundError, KeyError, json.decoder.JSONDecodeError):
             secrets_to_write = contents
-
-        self._write(secrets_to_write)
+            self._write(secrets_to_write)
 
     def _write(self, contents: dict):
         LOGGER.debug(f'Writing to {self.path}')
