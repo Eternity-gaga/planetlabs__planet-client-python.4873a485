@@ -67,14 +67,6 @@ class Auth(metaclass=abc.ABCMeta):
         """
         filename = filename or SECRET_FILE_PATH
 
-        try:
-            secrets = _SecretFile(filename).read()
-            auth = APIKeyAuth.from_dict(secrets)
-        except FileNotFoundError:
-            raise AuthException(f'File {filename} does not exist.')
-        except (KeyError, json.decoder.JSONDecodeError):
-            raise AuthException(f'File {filename} is not the correct format.')
-
         LOGGER.debug(f'Auth read from secret file {filename}.')
         return auth
 
