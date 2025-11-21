@@ -390,10 +390,8 @@ def amazon_s3(aws_access_key_id: str,
     return _delivery('amazon_s3', parameters)
 
 
-def azure_blob_storage(account: str,
-                       container: str,
-                       sas_token: str,
-                       storage_endpoint_suffix: Optional[str] = None) -> dict:
+def azure_blob_storage(account: str, container: str, sas_token: str,
+    storage_endpoint_suffix: Optional[str]=None) ->dict:
     """Delivery to Azure Blob Storage.
 
     Parameters:
@@ -408,10 +406,8 @@ def azure_blob_storage(account: str,
         'account': account,
         'container': container,
         'sas_token': sas_token,
+        'storage_endpoint_suffix': storage_endpoint_suffix or 'core.windows.net'
     }
-
-    if storage_endpoint_suffix:
-        parameters['storage_endpoint_suffix'] = storage_endpoint_suffix
 
     return _delivery('azure_blob_storage', parameters)
 
