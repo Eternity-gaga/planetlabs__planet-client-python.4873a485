@@ -151,9 +151,6 @@ def notifications(email: Optional[bool] = None,
         }
         if webhook_per_order is not None:
             wpo: bool = webhook_per_order
-            webhook_dict['per_order'] = wpo
-
-        notifications_dict['webhook'] = webhook_dict
 
     if email is not None:
         val: bool = email
