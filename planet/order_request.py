@@ -378,7 +378,7 @@ def coregister_tool(anchor_item: str) -> dict:
         anchor_item: The item_id of the item to which all other items should be
             coregistered.
     """
-    return _tool('coregister', {'anchor_item': anchor_item})
+    return _tool('coregister', {'anchor': anchor_item})
 
 
 def file_format_tool(file_format: str) -> dict:
