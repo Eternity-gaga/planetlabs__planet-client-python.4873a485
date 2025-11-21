@@ -241,7 +241,7 @@ class Session(BaseSession):
             try:
                 auth = Auth.from_env()
             except exceptions.PlanetError:
-                auth = Auth.from_file()
+                pass
 
         LOGGER.info(f'Session read timeout set to {READ_TIMEOUT}.')
         timeout = httpx.Timeout(10.0, read=READ_TIMEOUT)
