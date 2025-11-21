@@ -29,7 +29,7 @@ class ProgressBar:
         self.disable = disable
 
     def __str__(self):
-        return str(self.bar)
+        return str(self.bar) if self.bar else ""
 
     def __enter__(self):
         self.open_bar()
