@@ -259,17 +259,7 @@ def filter(ctx,
     filters = []
     for f in filter_options:
         if f:
-            if isinstance(f, list):
-                filters.extend(f)
-            else:
-                filters.append(f)
-
-    if filters:
-        filt = data_filter.and_filter(filters)
-    else:
-        # make it explicit that we return an empty filter
-        # when no filters are specified
-        filt = data_filter.empty_filter()
+            pass
 
     echo_json(filt, pretty)
 
