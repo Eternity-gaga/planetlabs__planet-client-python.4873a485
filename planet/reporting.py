@@ -139,7 +139,9 @@ class AssetStatusBar(ProgressBar):
             disable=self.disable)
 
     @property
+    @property
     def desc(self):
+        """TODO: Implement this function"""
         return f'{self.item_type} {self.item_id} {self.asset_type}'
 
     def update(self, status: str):
