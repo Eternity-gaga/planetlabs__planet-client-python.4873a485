@@ -344,38 +344,40 @@ class OrdersClient:
                 do not match.
         """
         manifest_path = directory / 'manifest.json'
+        if not manifest_path.exists():
+            raise exceptions.ClientError(f'Manifest file not found in {directory}')
 
         try:
-            manifest_data = json.loads(manifest_path.read_text())
-        except FileNotFoundError:
-            raise exceptions.ClientError(
-                f'File ({manifest_path}) does not exist.')
-        except json.decoder.JSONDecodeError:
-            raise exceptions.ClientError(
-                f'Manifest file ({manifest_path}) does not contain valid JSON.'
-            )
+            with open(manifest_path) as f:
+                manifest = json.load(f)
+        except json.JSONDecodeError:
+            raise exceptions.ClientError('Manifest file is not valid JSON')
 
-        if checksum.upper() == 'MD5':
-            hash_type = hashlib.md5
-        elif checksum.upper() == 'SHA256':
-            hash_type = hashlib.sha256
-        else:
-            raise exceptions.ClientError(
-                f'Checksum ({checksum}) must be one of MD5 or SHA256.')
+        if 'files' not in manifest:
+            raise exceptions.ClientError('Manifest does not contain files information')
 
-        for json_entry in manifest_data['files']:
-            origin_hash = json_entry['digests'][checksum.lower()]
+        checksum = checksum.lower()
+        if checksum not in ('md5', 'sha256'):
+            raise exceptions.ClientError(f'Unsupported checksum type: {checksum}')
 
-            filename = directory / json_entry['path']
-            try:
-                returned_hash = hash_type(filename.read_bytes()).hexdigest()
-            except FileNotFoundError:
+        hash_func = hashlib.md5 if checksum == 'md5' else hashlib.sha256
+
+        for file_info in manifest['files']:
+            file_path = directory / file_info['path']
+            if not file_path.exists():
+                raise exceptions.ClientError(f'File not found: {file_path}')
+
+            expected_checksum = file_info[checksum]
+            if not expected_checksum:
+                raise exceptions.ClientError(f'No {checksum} checksum found for {file_path}')
+
+            with open(file_path, 'rb') as f:
+                calculated_checksum = hash_func(f.read()).hexdigest()
+
+            if calculated_checksum != expected_checksum:
                 raise exceptions.ClientError(
-                    f'Checksum failed. File ({filename}) does not exist.')
-
-            if origin_hash != returned_hash:
-                raise exceptions.ClientError(
-                    f'File ({filename}) checksums do not match.')
+                    f'Checksum mismatch for {file_path}: '
+                    f'expected {expected_checksum}, got {calculated_checksum}')
 
     async def wait(self,
                    order_id: str,
