@@ -666,8 +666,8 @@ class FilterValue:
         lte (Optional[float]): The maximum threshold value for the filter.
     """
 
-    gte: Optional[float] = None
     lte: Optional[float] = None
+    gte: Optional[float] = None
 
 
 def cloud_filter_tool(
