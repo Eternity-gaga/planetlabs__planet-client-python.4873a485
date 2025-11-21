@@ -30,49 +30,67 @@ DOWNLOAD_DIR = os.getenv('TEST_DOWNLOAD_DIR', '.')
 
 
 def create_requests():
-    # The Orders API will be asked to mask, or clip, results to
-    # this area of interest.
-    iowa_aoi = {
-        "type":
-        "Polygon",
-        "coordinates": [[[-91.198465, 42.893071], [-91.121931, 42.893071],
-                         [-91.121931, 42.946205], [-91.198465, 42.946205],
-                         [-91.198465, 42.893071]]]
-    }
-
-    # In practice, you will use a Data API search to find items, but
-    # for this example take them as given.
-    iowa_items = ['20200925_161029_69_2223', '20200925_161027_48_2223']
-
-    iowa_order = planet.order_request.build_request(
-        name='iowa_order',
-        products=[
-            planet.order_request.product(item_ids=iowa_items,
-                                         product_bundle='analytic_udm2',
-                                         item_type='PSScene')
-        ],
-        tools=[planet.order_request.clip_tool(aoi=iowa_aoi)])
-
-    oregon_aoi = {
-        "type":
-        "Polygon",
-        "coordinates": [[[-117.558734, 45.229745], [-117.452447, 45.229745],
-                         [-117.452447, 45.301865], [-117.558734, 45.301865],
-                         [-117.558734, 45.229745]]]
-    }
-
-    oregon_items = ['20200909_182525_1014', '20200909_182524_1014']
-
-    oregon_order = planet.order_request.build_request(
-        name='oregon_order',
-        products=[
-            planet.order_request.product(item_ids=oregon_items,
-                                         product_bundle='analytic_udm2',
-                                         item_type='PSScene')
-        ],
-        tools=[planet.order_request.clip_tool(aoi=oregon_aoi)])
-
-    return [iowa_order, oregon_order]
+    """Create and return a list of order requests for clipping images to AOIs.
+    
+    Each request contains:
+    - Order name
+    - Product specification
+    - Clip tool with AOI geometry
+    """
+    return [
+        {
+            'name': 'order_1_clipped',
+            'products': [
+                {
+                    'item_ids': ['20221003_161029_38_222a'],
+                    'item_type': 'PSScene',
+                    'product_bundle': 'analytic_sr'
+                }
+            ],
+            'tools': [
+                {
+                    'clip': {
+                        'aoi': {
+                            'type': 'Polygon',
+                            'coordinates': [[
+                                [-122.37, 37.82],
+                                [-122.38, 37.82],
+                                [-122.38, 37.83],
+                                [-122.37, 37.83],
+                                [-122.37, 37.82]
+                            ]]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            'name': 'order_2_clipped',
+            'products': [
+                {
+                    'item_ids': ['20221005_161030_38_222b'],
+                    'item_type': 'PSScene',
+                    'product_bundle': 'analytic_sr'
+                }
+            ],
+            'tools': [
+                {
+                    'clip': {
+                        'aoi': {
+                            'type': 'Polygon',
+                            'coordinates': [[
+                                [-122.40, 37.80],
+                                [-122.41, 37.80],
+                                [-122.41, 37.81],
+                                [-122.40, 37.81],
+                                [-122.40, 37.80]
+                            ]]
+                        }
+                    }
+                }
+            ]
+        }
+    ]
 
 
 async def create_and_download(client, order_detail, directory):

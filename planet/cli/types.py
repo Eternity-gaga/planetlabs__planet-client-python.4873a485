@@ -28,7 +28,6 @@ class CommaSeparatedString(click.types.StringParamType):
         if isinstance(value, list):
             convlist = value
         else:
-            convstr = super().convert(value, param, ctx)
 
             if convstr == '':
                 self.fail('Entry cannot be an empty string.')
@@ -46,15 +45,29 @@ class CommaSeparatedFloat(click.types.StringParamType):
     """A list of floats that is extracted from a comma-separated string."""
     name = 'VALUE'
 
-    def convert(self, value, param, ctx) -> List[float]:
-        values = CommaSeparatedString().convert(value, param, ctx)
+    def convert(self, value, param, ctx) ->List[float]:
+        if isinstance(value, list):
+            convlist = value
+        else:
+            convstr = super().convert(value, param, ctx)
 
-        try:
-            ret = [float(v) for v in values]
-        except ValueError:
-            self.fail(f'Cound not convert all entries in "{value}" to float.')
+            if convstr == '':
+                self.fail('Entry cannot be an empty string.')
 
-        return ret
+            parts = [part.strip() for part in convstr.split(",")]
+
+            for v in parts:
+                if not v:
+                    self.fail(f'Empty entry encountered in "{value}".')
+
+            convlist = []
+            for v in parts:
+                try:
+                    convlist.append(float(v))
+                except ValueError:
+                    self.fail(f'Could not convert "{v}" to float.')
+
+        return convlist
 
 
 class JSON(click.ParamType):
@@ -119,10 +132,23 @@ class DateTime(click.ParamType):
     name = 'datetime'
 
     def convert(self, value, param, ctx) -> datetime:
-        if not isinstance(value, datetime):
-            try:
-                value = io.str_to_datetime(value)
-            except exceptions.PlanetError as e:
-                self.fail(str(e))
-
-        return value
+        """Convert a string to a datetime object.
+        
+        Args:
+            value: String to convert to datetime
+            param: Click parameter context
+            ctx: Click context
+            
+        Returns:
+            datetime: Parsed datetime object
+            
+        Raises:
+            click.BadParameter: If the string cannot be converted to datetime
+        """
+        try:
+            return datetime.fromisoformat(value)
+        except ValueError:
+            self.fail(f'Could not parse datetime from "{value}". '
+                     'Expected ISO 8601 format (YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS).',
+                     param,
+                     ctx)
