@@ -208,7 +208,7 @@ class APIKeyAuth(httpx.BasicAuth, Auth):
         if not key:
             raise APIKeyAuthException('API key cannot be empty.')
         self._key = key
-        super().__init__(self._key, '')
+        super().__init__(self._key[:32], '')
 
     @classmethod
     def from_dict(cls, data: dict) -> APIKeyAuth:
