@@ -95,21 +95,21 @@ class StreamingBody:
         response. If not found, falls back to resolving the name from the url
         or generating a random name with the type from the response.
         """
-        name = (_get_filename_from_headers(self._response.headers)
-                or _get_filename_from_url(self._response.url)
-                or _get_random_filename(
-                    self._response.headers.get('content-type')))
+        name = _get_filename_from_headers(self._response.headers)
+        if not name:
+            name = _get_filename_from_url(self._response.url)
+        if not name:
+            content_type = self._response.headers.get('content-type')
+            name = _get_random_filename(content_type)
         return name
 
     @property
     def size(self) -> int:
         """The size of the body."""
-        return int(self._response.headers['Content-Length'])
+        return int(self._response.headers.get('content-length', 0))
 
-    async def write(self,
-                    filename: Path,
-                    overwrite: bool = True,
-                    progress_bar: bool = True):
+    async def write(self, filename: Path, overwrite: bool=True,
+        progress_bar: bool=True):
         """Write the body to a file.
         Parameters:
             filename: Name to assign to downloaded file.
@@ -122,36 +122,27 @@ class StreamingBody:
             def __init__(self, total, unit, filename, disable):
                 self.total = total
                 self.unit = unit
+                self.filename = filename
                 self.disable = disable
-                self.previous = 0
-                self.filename = str(filename)
-
-                if not self.disable:
-                    LOGGER.debug(f'writing to {self.filename}')
+                self.last_logged = 0
 
             def update(self, new):
-                if new - self.previous > self.unit and not self.disable:
-                    # LOGGER.debug(f'{new-self.previous}')
-                    perc = int(100 * new / self.total)
-                    LOGGER.debug(f'{self.filename}: '
-                                 f'wrote {perc}% of {self.total}')
-                    self.previous = new
+                if self.disable:
+                    return
+                if (new - self.last_logged) > self.unit or new == self.total:
+                    LOGGER.debug(f'Downloaded {new} of {self.total} bytes for '
+                                f'{self.filename}')
+                    self.last_logged = new
 
         unit = 1024 * 1024
-
         mode = 'wb' if overwrite else 'xb'
         try:
             with open(filename, mode) as fp:
-                _log = _LOG(self.size,
-                            16 * unit,
-                            filename,
-                            disable=progress_bar)
-                with tqdm(total=self.size,
-                          unit_scale=True,
-                          unit_divisor=unit,
-                          unit='B',
-                          desc=str(filename),
-                          disable=not progress_bar) as progress:
+                _log = _LOG(self.size, 16 * unit, filename, disable=
+                    progress_bar)
+                with tqdm(total=self.size, unit_scale=True, unit_divisor=
+                    unit, unit='B', desc=str(filename), disable=not
+                    progress_bar) as progress:
                     previous = self._response.num_bytes_downloaded
                     async for chunk in self._response.aiter_bytes():
                         fp.write(chunk)
