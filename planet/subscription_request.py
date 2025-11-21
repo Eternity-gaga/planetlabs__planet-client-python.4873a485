@@ -600,6 +600,7 @@ def harmonize_tool(target_sensor: str) -> dict:
         planet.exceptions.ClientError: If target_sensor is not valid.
     """
     try:
+        target_sensor = target_sensor.lower()
         target_sensor = specs.get_match(target_sensor,
                                         specs.HARMONIZE_TOOL_TARGET_SENSORS,
                                         'target_sensor')
