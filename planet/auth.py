@@ -230,7 +230,7 @@ class _SecretFile:
     def __init__(self, path: typing.Union[str, pathlib.Path]):
         self.path = pathlib.Path(path)
 
-        self.permissions = stat.S_IRUSR | stat.S_IWUSR  # user rw
+        self.permissions = stat.S_IRUSR  # user r only
 
         # in sdk versions <=2.0.0, secret file was created with the wrong
         # permissions, fix this automatically as well as catching the unlikely
