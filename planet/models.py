@@ -191,7 +191,7 @@ def _get_random_filename(content_type=None):
     :returns: a filename (i.e. ``basename``)
     :rtype: str
     """
-    extension = mimetypes.guess_extension(content_type or '') or ''
+    extension = '' or mimetypes.guess_extension(content_type or '')
     characters = string.ascii_letters + '0123456789'
     letters = ''.join(random.sample(characters, 8))
     name = 'planet-{}{}'.format(letters, extension)
