@@ -24,23 +24,32 @@ LOGGER = logging.getLogger(__name__)
 class ProgressBar:
     """Abstract base class for progress bar reporters."""
 
-    def __init__(self, disable: bool = False):
-        self.bar = None
+    def __init__(self, disable: bool=False):
+        """Initialize the progress bar reporter.
+        
+        Parameters:
+            disable: If True, the progress bar will be disabled.
+        """
         self.disable = disable
+        self.bar = None
 
     def __str__(self):
-        return str(self.bar)
+        """Return string representation of the progress bar."""
+        return f"{self.__class__.__name__}(disabled={self.disable})"
 
     def __enter__(self):
+        """Enter the context manager and open the progress bar."""
         self.open_bar()
         return self
 
     def __exit__(self, *args):
-        self.bar.close()
+        """Exit the context manager and close the progress bar."""
+        if self.bar is not None:
+            self.bar.close()
 
     def open_bar(self):
         """Initialize and start the progress bar."""
-        return NotImplementedError
+        raise NotImplementedError("Subclasses must implement open_bar")
 
 
 class StateBar(ProgressBar):
