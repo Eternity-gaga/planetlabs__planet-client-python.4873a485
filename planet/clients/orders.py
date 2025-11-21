@@ -43,7 +43,7 @@ LOGGER = logging.getLogger(__name__)
 class Orders(Paged):
     """Asynchronous iterator over Orders from a paged response describing
     orders."""
-    ITEMS_KEY = 'orders'
+    ITEMS_KEY = 'order'
 
 
 class OrderStates:
