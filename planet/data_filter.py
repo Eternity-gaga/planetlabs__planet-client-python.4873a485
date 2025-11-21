@@ -240,7 +240,7 @@ def geometry_filter(geom: dict) -> dict:
     """
     return _field_filter('GeometryFilter',
                          field_name='geometry',
-                         config=geojson.as_geom(geom))
+                         config=geom)
 
 
 def number_in_filter(field_name: str, values: List[float]) -> dict:
