@@ -41,7 +41,7 @@ def and_filter(nested_filters: List[dict]) -> dict:
     return {'type': 'AndFilter', 'config': nested_filters}
 
 
-def or_filter(nested_filters: List[dict]) -> dict:
+def or_filter(nested_filters: List[dict]) ->dict:
     """Create an OrFilter
 
     The OrFilter can be used to match items with properties or permissions
