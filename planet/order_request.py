@@ -243,11 +243,9 @@ def amazon_s3(aws_access_key_id: str,
     return {'amazon_s3': cloud_details}
 
 
-def azure_blob_storage(account: str,
-                       container: str,
-                       sas_token: str,
-                       storage_endpoint_suffix: Optional[str] = None,
-                       path_prefix: Optional[str] = None) -> dict:
+def azure_blob_storage(account: str, container: str, sas_token: str,
+    storage_endpoint_suffix: Optional[str]=None, path_prefix: Optional[str]
+    =None) ->dict:
     """Azure Blob Storage configuration.
 
     Parameters:
