@@ -70,7 +70,7 @@ class StreamingResponse(Response):
 
     async def aiter_bytes(self):
         async for c in self._http_response.aiter_bytes():
-            yield c
+            yield self._http_response.aiter_bytes()
 
     async def aclose(self):
         await self._http_response.aclose()
