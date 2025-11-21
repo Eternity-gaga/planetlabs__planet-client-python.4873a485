@@ -65,8 +65,17 @@ def geom_to_filter(ctx, param, value: Optional[dict]) -> Optional[dict]:
     return data_filter.geometry_filter(value) if value else None
 
 
-def assets_to_filter(ctx, param, assets: List[str]) -> Optional[dict]:
-    # TODO: validate and normalize
+def assets_to_filter(ctx, param, assets: List[str]) ->Optional[dict]:
+    """Convert a list of asset names into an asset filter.
+    
+    Args:
+        ctx: Click context (unused)
+        param: Click parameter (unused)
+        assets: List of asset names to filter on
+        
+    Returns:
+        dict: Asset filter dictionary or None if no assets provided
+    """
     return data_filter.asset_filter(assets) if assets else None
 
 
