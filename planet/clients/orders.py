@@ -311,11 +311,24 @@ class OrdersClient:
         results = links.get('results', [])
 
         def _info_from_result(result):
-            name = Path(result['name'])
+            """Extract download information from a result entry.
+
+            Args:
+                result: Dictionary containing result information from an order.
+
+            Returns:
+                Dictionary containing:
+                - location: Download URL
+                - filename: Basename of the asset
+                - directory: Directory path of the asset
+            """
+            location = result['_links']['location']
+            name = result['name']
+            path = Path(name)
             return {
-                'location': result['location'],
-                'directory': name.parent,
-                'filename': name.name
+                'location': location,
+                'filename': path.name,
+                'directory': str(path.parent)
             }
 
         try:
