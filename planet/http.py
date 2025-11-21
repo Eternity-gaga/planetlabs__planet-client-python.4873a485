@@ -353,47 +353,6 @@ class Session(BaseSession):
         calc_wait = 2**num_tries + random_number_milliseconds
         return min(calc_wait, max_retry_backoff)
 
-    async def request(self,
-                      method: str,
-                      url: str,
-                      json: Optional[dict] = None,
-                      params: Optional[dict] = None) -> models.Response:
-        """Build a request and submit it with retry and limiting.
-
-        Parameters:
-            method: HTTP request method.
-            url: Location of the API endpoint.
-            json: JSON to send.
-            params: Values to send in the query string.
-
-        Returns:
-            Server response.
-
-        Raises:
-            planet.exceptions.APIException: On API error.
-            planet.exceptions.ClientError: When retry limit is exceeded.
-        """
-        if json:
-            headers = {'Content-Type': 'application/json'}
-        else:
-            headers = None
-
-        request = self._client.build_request(method=method,
-                                             url=url,
-                                             json=json,
-                                             params=params,
-                                             headers=headers)
-
-        http_response = await self._retry(self._send, request, stream=False)
-        return models.Response(http_response)
-
-    async def _send(self, request, stream=False) -> httpx.Response:
-        """Send request with with rate/worker limiting."""
-        async with self._limiter:
-            http_resp = await self._client.send(request, stream=stream)
-
-        return http_resp
-
     @asynccontextmanager
     async def stream(
             self, method: str,
