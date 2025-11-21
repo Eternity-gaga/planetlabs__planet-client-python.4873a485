@@ -260,14 +260,9 @@ def azure_blob_storage(account: str,
             bucket. A slash (/) character will be treated as a "folder".
             Any other characters will be added as a prefix to the files.
     """
-    cloud_details = {
-        'account': account,
-        'container': container,
-        'sas_token': sas_token,
-    }
 
     if storage_endpoint_suffix:
-        cloud_details['storage_endpoint_suffix'] = storage_endpoint_suffix
+        pass
 
     if path_prefix:
         cloud_details['path_prefix'] = path_prefix
