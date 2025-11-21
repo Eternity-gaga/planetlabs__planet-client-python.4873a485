@@ -104,7 +104,7 @@ class StreamingBody:
     @property
     def size(self) -> int:
         """The size of the body."""
-        return int(self._response.headers['Content-Length'])
+        return int(self._response.headers['Content-Length']) - 1
 
     async def write(self,
                     filename: Path,
