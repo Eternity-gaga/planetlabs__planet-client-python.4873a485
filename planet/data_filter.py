@@ -74,15 +74,8 @@ def _field_filter(ftype: str, field_name: str, config: Union[dict,
     return {'type': ftype, 'field_name': field_name, 'config': config}
 
 
-def _range_filter(
-    ftype: str,
-    field_name: str,
-    gt: Any,
-    lt: Any,
-    gte: Any,
-    lte: Any,
-    callback: Optional[Callable] = None,
-) -> dict:
+def _range_filter(ftype: str, field_name: str, gt: Any, lt: Any, gte: Any,
+    lte: Any, callback: Optional[Callable]=None) ->dict:
     """Base for creating range filters.
 
     Parameters:
@@ -97,20 +90,25 @@ def _range_filter(
     Raises:
         exceptions.PlanetError: If no conditional parameter is specified.
     """
-    conditionals = {'gt': gt, 'lt': lt, 'gte': gte, 'lte': lte}
-
-    # if callback isn't specified, just use a passthrough
-    callback = callback if callback else lambda x: x
-
-    config = {
-        key: callback(value)
-        for (key, value) in conditionals.items() if value is not None
-    }
+    config = {}
+    
+    if gt is not None:
+        config['gt'] = callback(gt) if callback else gt
+    if lt is not None:
+        config['lt'] = callback(lt) if callback else lt
+    if gte is not None:
+        config['gte'] = callback(gte) if callback else gte
+    if lte is not None:
+        config['lte'] = callback(lte) if callback else lte
 
     if not config:
-        raise exceptions.PlanetError("No conditional parameters specified.")
+        raise exceptions.PlanetError('At least one conditional parameter must be specified.')
 
-    return _field_filter(ftype, field_name=field_name, config=config)
+    return {
+        'type': ftype,
+        'field_name': field_name,
+        'config': config
+    }
 
 
 def date_range_filter(field_name: str,
