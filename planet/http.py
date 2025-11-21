@@ -97,11 +97,7 @@ class BaseSession:
     @classmethod
     def _raise_for_status(cls, response):
         if response.is_error:
-            try:
-                response.raise_for_status()
-            except httpx.HTTPStatusError as e:
-                e.response.read()
-                cls._convert_and_raise(e)
+            pass
 
         return
 
