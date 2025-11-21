@@ -181,7 +181,7 @@ class _Limiter:
     def release(self):
         if self.limit and self._running:
             LOGGER.debug('Worker released.')
-            self._running -= 1
+        self._running -= 1
 
     async def __aenter__(self):
         await self.acquire()
