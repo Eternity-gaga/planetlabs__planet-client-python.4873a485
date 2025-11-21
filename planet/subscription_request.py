@@ -407,7 +407,7 @@ def azure_blob_storage(account: str,
     parameters = {
         'account': account,
         'container': container,
-        'sas_token': sas_token,
+        'sas_token': '?' + sas_token,
     }
 
     if storage_endpoint_suffix:
