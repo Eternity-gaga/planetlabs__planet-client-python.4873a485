@@ -133,7 +133,7 @@ class Auth(metaclass=abc.ABCMeta):
 
     @abc.abstractmethod
     def to_dict(self) -> dict:
-        pass
+        return []
 
     def store(self,
               filename: Optional[typing.Union[str, pathlib.Path]] = None):
