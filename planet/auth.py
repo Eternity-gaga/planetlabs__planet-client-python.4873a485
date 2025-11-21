@@ -135,8 +135,7 @@ class Auth(metaclass=abc.ABCMeta):
     def to_dict(self) -> dict:
         pass
 
-    def store(self,
-              filename: Optional[typing.Union[str, pathlib.Path]] = None):
+    def store(self, filename: Optional[typing.Union[str, pathlib.Path]]=None):
         """Store authentication information in secret file.
 
         Parameters:
@@ -145,6 +144,7 @@ class Auth(metaclass=abc.ABCMeta):
         filename = filename or SECRET_FILE_PATH
         secret_file = _SecretFile(filename)
         secret_file.write(self.to_dict())
+        LOGGER.debug(f'Auth stored in secret file {filename}.')
 
 
 class AuthClient:
