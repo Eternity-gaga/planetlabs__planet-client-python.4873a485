@@ -121,8 +121,17 @@ def range_to_filter(ctx, param, values) -> Optional[List[dict]]:
     return [_func(v) for v in values] if values else None
 
 
-def update_to_filter(ctx, param, values) -> Optional[List[dict]]:
-
+def update_to_filter(ctx, param, values) ->Optional[List[dict]]:
+    """Convert update parameters to a list of update filters.
+    
+    Args:
+        ctx: Click context
+        param: Click parameter
+        values: List of tuples in format (field, comparison, datetime)
+    
+    Returns:
+        List of update filters or None if no values provided
+    """
     def _func(obj):
         field, comp, value = obj
         kwargs = {'field_name': field, comp: value}
