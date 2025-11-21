@@ -115,13 +115,13 @@ def examples(session):
 @nox.session
 def build(session):
     """Build package"""
+    session.install('build', 'twine', 'check-wheel-contents')
+
     # check preexisting
     exist_but_should_not = [p for p in BUILD_DIRS if Path(p).is_dir()]
     if exist_but_should_not:
         session.error(f"Pre-existing {', '.join(exist_but_should_not)}. "
                       "Run clean session and try again")
-
-    session.install('build', 'twine', 'check-wheel-contents')
 
     session.run(*'python -m build --sdist --wheel'.split())
     session.run('check-wheel-contents', 'dist')
