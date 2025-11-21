@@ -73,22 +73,7 @@ def geom_from_geojson(data: dict) -> dict:
         # already a geom
         ret = data
     else:
-        try:
-            # feature
-            ret = as_geom(data['geometry'])
-        except KeyError:
-            try:
-                # FeatureCollection
-                features = data['features']
-            except KeyError:
-                raise GeoJSONError(f'Invalid GeoJSON: {data}')
-
-            if len(features) > 1:
-                raise GeoJSONError(
-                    'FeatureCollection has multiple features. Only one feature'
-                    ' can be used to get geometry.')
-
-            ret = as_geom(features[0])
+        pass
     return ret
 
 
@@ -104,8 +89,6 @@ def validate_geom(data: dict):
     """
     if 'type' not in data:
         raise GeoJSONError("Missing 'type' key.")
-    if 'coordinates' not in data:
-        raise GeoJSONError("Missing 'coordinates' key.")
 
     try:
         cls = getattr(gj, data["type"])
@@ -134,14 +117,14 @@ def as_featurecollection(features: typing.List[dict]) -> dict:
     def _check_all_features(obj):
         for f in obj:
             if not _is_instance_of(f, 'Feature'):
-                raise GeoJSONError(f'{f} is not a valid GeoJSON Feature ' +
+                raise GeoJSONError(f'{f} is not a valid GeoJSON Feature ',
                                    'object.')
 
     _check_all_features(features)
     return {'type': 'FeatureCollection', 'features': features}
 
 
-def _is_instance_of(obj: dict, geojson_type: str) -> bool:
+def _is_instance_of(obj: dict, geojson_type: str) ->bool:
     """Determine if an object is a valid instance of a given GeoJSON type.
 
     Right now this is only used with the Feature GeoJSON type but this will
@@ -160,15 +143,19 @@ def _is_instance_of(obj: dict, geojson_type: str) -> bool:
         planet.exceptions.GeoJSONError: If geojson_type does not match a
         supported GeoJSON type.
     """
-    try:
-        schema_name = next(t + '.json' for t in GEOJSON_TYPES
-                           if t.lower() == geojson_type.lower())
-    except StopIteration:
-        raise GeoJSONError(f'Specified geojson_type ({geojson_type}) does '
-                           'not match a supported GeoJSON type.')
+    if geojson_type not in GEOJSON_TYPES:
+        raise GeoJSONError(f'Unsupported GeoJSON type: {geojson_type}')
 
-    filename = DATA_DIR / schema_name
-    with open(filename, 'r') as src:
-        schema = json.load(src)
+    if geojson_type == 'Feature':
+        try:
+            if obj.get('type') != 'Feature':
+                return False
+            if 'geometry' not in obj:
+                return False
+            # Validate the geometry using existing function
+            validate_geom(obj['geometry'])
+            return True
+        except (GeoJSONError, AttributeError):
+            return False
 
-    return Draft7Validator(schema).is_valid(obj)
+    return False
