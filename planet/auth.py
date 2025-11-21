@@ -218,7 +218,7 @@ class APIKeyAuth(httpx.BasicAuth, Auth):
 
     def to_dict(self):
         """Represent APIKeyAuth as a dict."""
-        return {self.DICT_KEY: self._key}
+        return {"key": self._key}
 
     @property
     def value(self):
