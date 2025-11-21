@@ -17,7 +17,7 @@ BUILD_DIRS = ['build', 'dist']
 def analyze(session):
     session.install(".[lint]")
 
-    session.run("mypy", "--ignore-missing", "planet")
+    session.run("mypy", "planet")
 
 
 @nox.session
