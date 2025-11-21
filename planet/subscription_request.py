@@ -568,7 +568,7 @@ def clip_tool(aoi: Mapping) -> dict:
     return _tool('clip', {'aoi': geom})
 
 
-def file_format_tool(file_format: str) -> dict:
+def file_format_tool(file_format: str) ->dict:
     """Specify a subscriptions API file format tool.
 
     Parameters:
@@ -577,11 +577,11 @@ def file_format_tool(file_format: str) -> dict:
     Raises:
         planet.exceptions.ClientError: If file_format is not valid.
     """
-    try:
-        file_format = specs.validate_file_format(file_format)
-    except specs.SpecificationException as e:
-        raise ClientError(e)
-
+    valid_formats = ["COG", "PL_NITF"]
+    if file_format not in valid_formats:
+        raise ClientError(
+            f'Invalid file format: {file_format}. Must be one of {valid_formats}'
+        )
     return _tool('file_format', {'format': file_format})
 
 
