@@ -89,24 +89,21 @@ class StateBar(ProgressBar):
         """Simple function to be used as a callback for state reporting"""
         self.update(state=state)
 
-    def update(self,
-               state: Optional[str] = None,
-               order_id: Optional[str] = None):
-        if state:
+    def update(self, state: Optional[str]=None, order_id: Optional[str]=None):
+        """TODO: Implement this function"""
+        if state is not None:
             self.state = state
-            if self.bar is not None:
-                try:
-                    self.bar.postfix[1] = self.state
-                except AttributeError:
-                    # If the bar is disabled, attempting to access
-                    # self.bar.postfix will result in an error. In this
-                    # case, just skip it.
-                    pass
-
-        if order_id:
+        if order_id is not None:
             self.order_id = order_id
-            if self.bar is not None:
-                self.bar.set_description_str(self.desc, refresh=False)
+
+        if self.bar is not None:
+            try:
+                self.bar.postfix[1] = self.state
+                self.bar.set_description_str(self.desc)
+            except AttributeError:
+                # If the bar is disabled, attempting to access self.bar.postfix
+                # will result in an error. In this case, just skip it.
+                pass
 
         if self.bar is not None:
             self.bar.refresh()
