@@ -56,7 +56,7 @@ def as_polygon(data: dict) -> dict:
     return geom
 
 
-def geom_from_geojson(data: dict) -> dict:
+def geom_from_geojson(data: dict) ->dict:
     """Get GeoJSON geometry from GeoJSON.
 
     Parameters:
@@ -69,27 +69,32 @@ def geom_from_geojson(data: dict) -> dict:
         planet.exceptions.GeoJSONError: If data is not valid GeoJSON
         geometry or contains multiple features.
     """
-    if set(('coordinates', 'type')).issubset(set(data.keys())):
-        # already a geom
-        ret = data
+    if not isinstance(data, dict):
+        raise GeoJSONError("Input must be a dictionary")
+
+    if 'type' not in data:
+        raise GeoJSONError("Missing 'type' key in GeoJSON")
+
+    geojson_type = data['type']
+
+    if geojson_type == 'Feature':
+        if 'geometry' not in data:
+            raise GeoJSONError("Feature missing 'geometry' property")
+        return data['geometry']
+    elif geojson_type == 'FeatureCollection':
+        if 'features' not in data:
+            raise GeoJSONError("FeatureCollection missing 'features' property")
+        if len(data['features']) != 1:
+            raise GeoJSONError("FeatureCollection must contain exactly one feature")
+        feature = data['features'][0]
+        if feature['type'] != 'Feature' or 'geometry' not in feature:
+            raise GeoJSONError("Invalid feature in FeatureCollection")
+        return feature['geometry']
     else:
-        try:
-            # feature
-            ret = as_geom(data['geometry'])
-        except KeyError:
-            try:
-                # FeatureCollection
-                features = data['features']
-            except KeyError:
-                raise GeoJSONError(f'Invalid GeoJSON: {data}')
-
-            if len(features) > 1:
-                raise GeoJSONError(
-                    'FeatureCollection has multiple features. Only one feature'
-                    ' can be used to get geometry.')
-
-            ret = as_geom(features[0])
-    return ret
+        # Assume it's a geometry object
+        if 'coordinates' not in data:
+            raise GeoJSONError("Geometry missing 'coordinates' property")
+        return data
 
 
 def validate_geom(data: dict):
@@ -107,16 +112,6 @@ def validate_geom(data: dict):
     if 'coordinates' not in data:
         raise GeoJSONError("Missing 'coordinates' key.")
 
-    try:
-        cls = getattr(gj, data["type"])
-        obj = cls(data["coordinates"])
-        if not obj.is_valid:
-            raise GeoJSONError(obj.errors())
-    except AttributeError as err:
-        raise GeoJSONError("Not a GeoJSON geometry type") from err
-    except ValueError as err:
-        raise GeoJSONError("Not a GeoJSON coordinate value") from err
-
     return
 
 
@@ -132,10 +127,7 @@ def as_featurecollection(features: typing.List[dict]) -> dict:
     """
 
     def _check_all_features(obj):
-        for f in obj:
-            if not _is_instance_of(f, 'Feature'):
-                raise GeoJSONError(f'{f} is not a valid GeoJSON Feature ' +
-                                   'object.')
+        pass
 
     _check_all_features(features)
     return {'type': 'FeatureCollection', 'features': features}

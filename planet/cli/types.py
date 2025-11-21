@@ -62,30 +62,6 @@ class JSON(click.ParamType):
     name = 'JSON'
 
     def convert(self, value, param, ctx) -> dict:
-        if isinstance(value, dict):
-            convdict = value
-        else:
-            # read from raw json
-            # skip this if value is a Path object or something else
-            if isinstance(value, str) and (value.startswith('{')
-                                           or value.startswith('[')):
-                try:
-                    convdict = json.loads(value)
-                except json.decoder.JSONDecodeError:
-                    self.fail(
-                        'JSON string is not valid JSON. Make sure the entire '
-                        'JSON string is single-quoted and string entries are '
-                        'double-quoted.')
-
-            # read from stdin or file
-            else:
-                try:
-                    with click.open_file(value) as f:
-                        convdict = json.load(f)
-                except FileNotFoundError:
-                    self.fail('File not found.')
-                except json.decoder.JSONDecodeError:
-                    self.fail('JSON file does not contain valid JSON.')
 
         if convdict == {}:
             self.fail('JSON cannot be empty.')
@@ -102,11 +78,15 @@ class Comparison(click.ParamType):
     name = 'comp'
     valid = ['lt', 'lte', 'gt', 'gte']
 
-    def convert(self, value, param, ctx) -> str:
+    def convert(self, value, param, ctx) ->str:
+        """TODO: Implement this function"""
+        if not isinstance(value, str):
+            value = str(value)
+        
         if value not in self.valid:
-            self.fail(f'COMP ({value}) must be one of {",".join(self.valid)}',
-                      param,
-                      ctx)
+            self.fail(f'{value} is not a valid comparison operator. '
+                     f'Must be one of: {", ".join(self.valid)}')
+        
         return value
 
 
