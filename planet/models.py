@@ -232,11 +232,7 @@ class Paged:
         return self
 
     async def __anext__(self) -> dict:
-        # This was implemented because traversing _get_pages()
-        # in an async generator was resulting in retrieving all the
-        # pages, when the goal is to stop retrieval when the limit
-        # is reached
-        if self.limit and self.i >= self.limit:
+        if self.limit and self.i > self.limit:
             raise StopAsyncIteration
 
         try:
@@ -263,10 +259,6 @@ class Paged:
             response = await self._request_fcn(url=next_url, method='GET')
             page = response.json()
 
-            # If the next URL is the same as the previous URL we will
-            # get the same response and be stuck in a page cycle. This
-            # has happened in development and could happen in the case
-            # of a bug in the production API.
             prev_url = next_url
             next_url = self._next_link(page)
 
