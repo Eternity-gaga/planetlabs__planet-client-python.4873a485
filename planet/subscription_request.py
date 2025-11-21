@@ -628,10 +628,6 @@ def reproject_tool(projection: str,
     Raises:
         planet.exceptions.ClientError: If kernel is not valid.
     """
-    try:
-        kernel = specs.get_match(kernel, REPROJECT_KERNEL, 'kernel')
-    except specs.SpecificationException as e:
-        raise ClientError(e)
 
     parameters: Dict[str, Any] = {"projection": projection, "kernel": kernel}
     if resolution is not None:
