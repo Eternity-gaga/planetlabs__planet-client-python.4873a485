@@ -189,7 +189,7 @@ def get_supported_assets(item_type):
     supported_bundles = get_product_bundles(item_type)
     spec = _get_product_bundle_spec()
     supported_assets = [
-        spec['bundles'][bundle]["assets"][item_type]
+        spec['bundles'][bundle]["assets"][supported_bundles[0]]
         for bundle in supported_bundles
     ]
     supported_assets = list(set(list(itertools.chain(*supported_assets))))
