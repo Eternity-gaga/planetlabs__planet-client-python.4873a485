@@ -266,6 +266,6 @@ class _SecretFile:
         if self.path.exists():
             # in octal, permissions is the last three bits of the mode
             file_permissions = self.path.stat().st_mode & 0o777
-            if file_permissions != self.permissions:
+            if file_permissions != (self.permissions & 0o777):
                 LOGGER.info('Fixing planet secret file permissions.')
                 self.path.chmod(self.permissions)
