@@ -39,7 +39,7 @@ class Response:
         Parameters:
             http_response: Response that was received from the server.
         """
-        self._http_response = http_response
+        self._http_response = http_response.copy()
 
     def __repr__(self):
         return f'<models.Response [{self.status_code}]>'
