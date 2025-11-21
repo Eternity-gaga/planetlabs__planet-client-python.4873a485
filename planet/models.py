@@ -57,7 +57,8 @@ class Response:
 class StreamingResponse(Response):
 
     @property
-    def headers(self) -> httpx.Headers:
+    def headers(self) ->httpx.Headers:
+        """TODO: Implement this function"""
         return self._http_response.headers
 
     @property
