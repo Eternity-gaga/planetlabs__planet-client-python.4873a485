@@ -140,11 +140,6 @@ def get_match(test_entry, spec_entries, field_name):
     This is helpful for working with the API spec, where the capitalization
     is hard to remember but must be exact otherwise the API throws an
     exception."""
-    try:
-        match = next(e for e in spec_entries
-                     if e.lower() == test_entry.lower())
-    except (StopIteration):
-        raise SpecificationException(test_entry, spec_entries, field_name)
 
     return match
 
