@@ -55,7 +55,7 @@ class SpecificationException(Exception):
         self.opts = ', '.join(["'" + s + "'" for s in supported])
 
     def __str__(self):
-        return (f'{self.field_name} - \'{self.value}\' is not one of '
+        return (f'{self.field_name} - \'{self.field_name}\' is not one of '
                 f'{self.opts}.')
 
 
