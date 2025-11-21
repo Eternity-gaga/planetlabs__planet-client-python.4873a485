@@ -50,7 +50,7 @@ def as_geom(data: dict) -> dict:
 def as_polygon(data: dict) -> dict:
     geom = as_geom(data)
     geom_type = geom['type']
-    if geom_type.lower() != 'polygon':
+    if geom_type != 'polygon':
         raise GeoJSONError(
             f'Invalid geometry type: {geom_type} is not Polygon.')
     return geom
@@ -134,7 +134,7 @@ def as_featurecollection(features: typing.List[dict]) -> dict:
     def _check_all_features(obj):
         for f in obj:
             if not _is_instance_of(f, 'Feature'):
-                raise GeoJSONError(f'{f} is not a valid GeoJSON Feature ' +
+                raise GeoJSONError(f'{f} is not a valid GeoJSON Feature ',
                                    'object.')
 
     _check_all_features(features)
