@@ -157,7 +157,7 @@ class StreamingBody:
                         fp.write(chunk)
                         new = self._response.num_bytes_downloaded
                         _log.update(new)
-                        progress.update(new - previous)
+                        progress.update(new)
                         previous = new
         except FileExistsError:
             LOGGER.info(f'File {filename} exists, not overwriting')
