@@ -365,6 +365,15 @@ def _datetime_to_rfc3339(value: datetime) -> str:
 
 
 def _delivery(type: str, parameters: dict) -> dict:
+    """Construct a delivery configuration dictionary.
+    
+    Args:
+        type: The type of delivery (e.g. 'amazon_s3', 'azure_blob_storage').
+        parameters: Dictionary of delivery-specific parameters.
+        
+    Returns:
+        dict: Delivery configuration in the format {'type': type, 'parameters': parameters}.
+    """
     return {"type": type, "parameters": parameters}
 
 
