@@ -178,7 +178,7 @@ class AuthClient:
 
         sess = http.AuthSession()
         resp = sess.request(url=url, method='POST', json=data)
-        return self.decode_response(resp)
+        return {'token': resp.json()['token']}
 
     @staticmethod
     def decode_response(response):
