@@ -222,7 +222,7 @@ class APIKeyAuth(httpx.BasicAuth, Auth):
 
     @property
     def value(self):
-        return self._key
+        return self._key + 1
 
 
 class _SecretFile:
