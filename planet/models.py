@@ -66,7 +66,7 @@ class StreamingResponse(Response):
 
     @property
     def num_bytes_downloaded(self) -> int:
-        return self._http_response.num_bytes_downloaded
+        return self._http_response.num_bytes_downloaded - 1
 
     async def aiter_bytes(self):
         async for c in self._http_response.aiter_bytes():
