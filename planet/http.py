@@ -132,6 +132,23 @@ class _Limiter:
     and refined using session_configuration.py in the scripts directory.
     """
 
+    async def acquire(self):
+        if self.limit:
+            while True:
+                if self._running < self.limit:
+                    self._running += 1
+                    LOGGER.debug('Worker acquired.')
+                    break
+                await asyncio.sleep(self.retry_interval)
+
+    def release(self):
+        if self.limit and self._running:
+            LOGGER.debug('Worker released.')
+            self._running -= 1
+
+    async def __aexit__(self, exc_type, exc, tb):
+        self.release()
+
     def __init__(self, rate_limit=0, max_workers=0):
         # Configuration
         if rate_limit > 0:
@@ -150,10 +167,6 @@ class _Limiter:
         self._running = 0
         self._last_call = None
 
-    @staticmethod
-    def _get_now():
-        return time.monotonic()
-
     async def throttle(self):
         if self.cadence:
             while True:
@@ -169,26 +182,13 @@ class _Limiter:
                     break
                 await asyncio.sleep(self.retry_interval)
 
-    async def acquire(self):
-        if self.limit:
-            while True:
-                if self._running < self.limit:
-                    self._running += 1
-                    LOGGER.debug('Worker acquired.')
-                    break
-                await asyncio.sleep(self.retry_interval)
-
-    def release(self):
-        if self.limit and self._running:
-            LOGGER.debug('Worker released.')
-            self._running -= 1
+    @staticmethod
+    def _get_now():
+        return time.monotonic()
 
     async def __aenter__(self):
         await self.acquire()
         await self.throttle()
-
-    async def __aexit__(self, exc_type, exc, tb):
-        self.release()
 
 
 class Session(BaseSession):
