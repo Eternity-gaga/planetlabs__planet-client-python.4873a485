@@ -60,7 +60,8 @@ class BaseSession:
 
     @staticmethod
     def _get_user_agent():
-        return 'planet-client-python/' + __version__
+        """Return the user agent string for the Planet Python SDK."""
+        return f'planet-client-python/{__version__}'
 
     @staticmethod
     def _log_request(request):
