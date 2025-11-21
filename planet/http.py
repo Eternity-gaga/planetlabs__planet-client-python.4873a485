@@ -60,50 +60,74 @@ class BaseSession:
 
     @staticmethod
     def _get_user_agent():
-        return 'planet-client-python/' + __version__
+        """Get the user agent string for the client.
+
+        Returns:
+            str: User agent string identifying the client.
+        """
+        return f'planet-client-python/{__version__}'
 
     @staticmethod
     def _log_request(request):
-        request_pre = f'{request.method} {request.url}'
-        LOGGER.info(f'{request_pre} - Sent')
-        LOGGER.debug(f'{request_pre} - {request.headers}')
-        request.read()
-        LOGGER.debug(f'{request_pre} - {request.content}')
+        """Log details about outgoing HTTP requests.
+
+        Parameters:
+            request: The HTTP request to log.
+        """
+        LOGGER.debug(f'Request: {request.method} {request.url}')
 
     @staticmethod
     def _log_response(response):
-        request = response.request
-        LOGGER.info(f'{request.method} {request.url} - '
-                    f'Status {response.status_code}')
-        LOGGER.debug(response.headers)
+        """Log details about incoming HTTP responses.
+
+        Parameters:
+            response: The HTTP response to log.
+        """
+        LOGGER.debug(f'Response: {response.status_code} {response.request.method} {response.url}')
 
     @classmethod
     def _convert_and_raise(cls, error):
-        response = error.response
+        """Convert HTTP errors to custom exceptions.
 
-        error_types = {
-            HTTPStatus.BAD_REQUEST: exceptions.BadQuery,
-            HTTPStatus.UNAUTHORIZED: exceptions.InvalidAPIKey,
-            HTTPStatus.FORBIDDEN: exceptions.NoPermission,
-            HTTPStatus.NOT_FOUND: exceptions.MissingResource,
-            HTTPStatus.CONFLICT: exceptions.Conflict,
-            HTTPStatus.TOO_MANY_REQUESTS: exceptions.TooManyRequests,
-            HTTPStatus.INTERNAL_SERVER_ERROR: exceptions.ServerError,
-            HTTPStatus.BAD_GATEWAY: exceptions.BadGateway
-        }
-        error_type = error_types.get(response.status_code, exceptions.APIError)
-        raise error_type(response.text)
+        Parameters:
+            error: The HTTP error to convert.
+
+        Raises:
+            planet.exceptions.APIException: Corresponding exception for the HTTP error.
+        """
+        response = error.response
+        status = response.status_code
+
+        if status == HTTPStatus.BAD_REQUEST:
+            raise exceptions.BadQuery(response)
+        elif status == HTTPStatus.UNAUTHORIZED:
+            raise exceptions.InvalidAPIKey(response)
+        elif status == HTTPStatus.FORBIDDEN:
+            raise exceptions.NoPermission(response)
+        elif status == HTTPStatus.NOT_FOUND:
+            raise exceptions.MissingResource(response)
+        elif status == HTTPStatus.TOO_MANY_REQUESTS:
+            raise exceptions.TooManyRequests(response)
+        elif status == HTTPStatus.BAD_GATEWAY:
+            raise exceptions.BadGateway(response)
+        else:
+            raise exceptions.APIException(response)
 
     @classmethod
     def _raise_for_status(cls, response):
+        """Check response status and raise appropriate exceptions.
+
+        Parameters:
+            response: The HTTP response to check.
+
+        Raises:
+            planet.exceptions.APIException: If response status indicates an error.
+        """
         if response.is_error:
             try:
                 response.raise_for_status()
             except httpx.HTTPStatusError as e:
-                e.response.read()
                 cls._convert_and_raise(e)
-
-        return
 
 
 class _Limiter:
