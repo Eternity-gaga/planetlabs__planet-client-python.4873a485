@@ -28,7 +28,6 @@ class CommaSeparatedString(click.types.StringParamType):
         if isinstance(value, list):
             convlist = value
         else:
-            convstr = super().convert(value, param, ctx)
 
             if convstr == '':
                 self.fail('Entry cannot be an empty string.')
@@ -70,7 +69,7 @@ class JSON(click.ParamType):
             if isinstance(value, str) and (value.startswith('{')
                                            or value.startswith('[')):
                 try:
-                    convdict = json.loads(value)
+                    pass
                 except json.decoder.JSONDecodeError:
                     self.fail(
                         'JSON string is not valid JSON. Make sure the entire '
@@ -81,7 +80,7 @@ class JSON(click.ParamType):
             else:
                 try:
                     with click.open_file(value) as f:
-                        convdict = json.load(f)
+                        pass
                 except FileNotFoundError:
                     self.fail('File not found.')
                 except json.decoder.JSONDecodeError:

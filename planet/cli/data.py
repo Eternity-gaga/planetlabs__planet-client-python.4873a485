@@ -131,11 +131,20 @@ def update_to_filter(ctx, param, values) -> Optional[List[dict]]:
     return [_func(v) for v in values] if values else None
 
 
-def number_in_to_filter(ctx, param, values) -> Optional[List[dict]]:
-
+def number_in_to_filter(ctx, param, values) ->Optional[List[dict]]:
+    """Convert number-in filter parameters to a filter dictionary.
+    
+    Args:
+        ctx: Click context
+        param: Click parameter
+        values: Tuple of (field_name, comma-separated numbers)
+    
+    Returns:
+        List of filter dictionaries or None if no values provided
+    """
     def _func(obj):
-        field, values = obj
-        return data_filter.number_in_filter(field_name=field, values=values)
+        field, numbers = obj
+        return data_filter.number_in_filter(field_name=field, values=numbers)
 
     return [_func(v) for v in values] if values else None
 
