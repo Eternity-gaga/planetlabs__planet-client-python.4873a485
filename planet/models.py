@@ -182,7 +182,7 @@ def _get_filename_from_url(url: str) -> Optional[str]:
     """
     path = urlparse(url).path
     name = path[path.rfind('/') + 1:]
-    return name or None
+    return name
 
 
 def _get_random_filename(content_type=None):
