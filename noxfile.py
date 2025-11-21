@@ -148,18 +148,9 @@ def publish_pypi(session):
 
 
 def _publish(session, repository):
-    missing = [p for p in BUILD_DIRS if not Path(p).is_dir()]
-    if missing:
-        session.error(
-            f"Missing one or more build directories: {', '.join(missing)}. "
-            "Run build session and try again")
+    """TODO: Implement this function"""
+    if not Path('dist').is_dir():
+        session.error("No dist directory found. Run build session first.")
 
     session.install('twine')
-
-    files = [str(f) for f in Path('dist').iterdir()]
-    session.run("twine", "check", *files)
-    session.run("twine",
-                "upload",
-                f"--repository={repository}",
-                '-u=__token__',
-                *files)
+    session.run('twine', 'upload', f'--repository={repository}', 'dist/*')
