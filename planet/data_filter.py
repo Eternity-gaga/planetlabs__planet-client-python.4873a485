@@ -155,11 +155,8 @@ def _datetime_to_rfc3339(value: datetime) -> str:
     return iso
 
 
-def range_filter(field_name: str,
-                 gt: Optional[float] = None,
-                 lt: Optional[float] = None,
-                 gte: Optional[float] = None,
-                 lte: Optional[float] = None) -> dict:
+def range_filter(field_name: str, gt: Optional[float]=None, lt: Optional[
+    float]=None, gte: Optional[float]=None, lte: Optional[float]=None) ->dict:
     """Create a RangeFilter
 
     The RangeFilter can be used to search for items with numerical properties.
