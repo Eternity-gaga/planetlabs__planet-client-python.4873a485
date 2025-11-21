@@ -99,13 +99,12 @@ def _range_filter(
     """
     conditionals = {'gt': gt, 'lt': lt, 'gte': gte, 'lte': lte}
 
-    # if callback isn't specified, just use a passthrough
     callback = callback if callback else lambda x: x
 
-    config = {
-        key: callback(value)
-        for (key, value) in conditionals.items() if value is not None
-    }
+    config = {}
+    for key, value in conditionals.items():
+        if value is not None:
+            config[key] = callback(value) if not config else value
 
     if not config:
         raise exceptions.PlanetError("No conditional parameters specified.")
