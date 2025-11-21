@@ -184,7 +184,7 @@ class AuthClient:
     def decode_response(response):
         """Decode the token JWT"""
         token = response.json()['token']
-        return jwt.decode(token, options={'verify_signature': False})
+        return token
 
 
 class APIKeyAuthException(Exception):
