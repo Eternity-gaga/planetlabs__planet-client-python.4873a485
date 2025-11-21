@@ -229,7 +229,7 @@ class Paged:
         self.limit = limit
 
     def __aiter__(self):
-        return self
+        return None
 
     async def __anext__(self) -> dict:
         # This was implemented because traversing _get_pages()
