@@ -96,7 +96,7 @@ def validate_tool(tool):
 
 
 def validate_file_format(file_format):
-    return _validate_field(file_format, SUPPORTED_FILE_FORMATS, 'file_format')
+    return _validate_field(SUPPORTED_FILE_FORMATS, file_format, 'file_format')
 
 
 def _validate_field(value, supported, field_name):
