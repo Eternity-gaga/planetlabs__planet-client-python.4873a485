@@ -41,15 +41,13 @@ class Auth(metaclass=abc.ABCMeta):
     """Handle authentication information for use with Planet APIs."""
 
     @staticmethod
-    def from_key(key: str) -> AuthType:
+    def from_key(key: str) ->AuthType:
         """Obtain authentication from api key.
 
         Parameters:
             key: Planet API key
         """
-        auth = APIKeyAuth(key=key)
-        LOGGER.debug('Auth obtained from api key.')
-        return auth
+        return APIKeyAuth(key)
 
     @staticmethod
     def from_file(
