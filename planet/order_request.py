@@ -457,7 +457,7 @@ def toar_tool(scale_factor: Optional[int] = None) -> dict:
     return _tool('toar', parameters)
 
 
-def harmonize_tool(target_sensor: str) -> dict:
+def harmonize_tool(target_sensor: str) ->dict:
     """Create the API spec representation of a harmonize tool.
 
     Parameters:
@@ -467,14 +467,11 @@ def harmonize_tool(target_sensor: str) -> dict:
     Raises:
         planet.exceptions.ClientError: If target_sensor is not valid.
     """
-
     try:
-        target_sensor = specs.get_match(target_sensor,
-                                        specs.HARMONIZE_TOOL_TARGET_SENSORS,
-                                        'target_sensor')
+        target_sensor = specs.validate_target_sensor(target_sensor)
     except specs.SpecificationException as e:
         raise ClientError(e)
-
+    
     return _tool('harmonize', {'target_sensor': target_sensor})
 
 
