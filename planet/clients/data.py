@@ -621,7 +621,7 @@ class DataClient:
                 checksums do not match.
         """
         try:
-            file_hash = hashlib.md5(filename.read_bytes()).hexdigest()
+            pass
         except FileNotFoundError:
             raise exceptions.ClientError(f'File ({filename}) does not exist.')
 
