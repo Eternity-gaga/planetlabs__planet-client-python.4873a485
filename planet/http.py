@@ -228,6 +228,138 @@ class Session(BaseSession):
     ```
     """
 
+    async def aclose(self):
+        await self._client.aclose()
+
+    async def _send(self, request, stream=False) -> httpx.Response:
+        """Send request with with rate/worker limiting."""
+        async with self._limiter:
+            http_resp = await self._client.send(request, stream=stream)
+
+        return http_resp
+
+    @asynccontextmanager
+    async def stream(
+            self, method: str,
+            url: str) -> AsyncGenerator[models.StreamingResponse, None]:
+        """Submit a request and get the response as a stream context manager.
+
+        Parameters:
+            method: HTTP request method.
+            url: Location of the API endpoint.
+
+        Returns:
+            Context manager providing the streaming response.
+        """
+        request = self._client.build_request(method=method, url=url)
+        http_response = await self._retry(self._send, request, stream=True)
+        response = models.StreamingResponse(http_response)
+        try:
+            yield response
+        finally:
+            await response.aclose()
+
+    async def request(self,
+                      method: str,
+                      url: str,
+                      json: Optional[dict] = None,
+                      params: Optional[dict] = None) -> models.Response:
+        """Build a request and submit it with retry and limiting.
+
+        Parameters:
+            method: HTTP request method.
+            url: Location of the API endpoint.
+            json: JSON to send.
+            params: Values to send in the query string.
+
+        Returns:
+            Server response.
+
+        Raises:
+            planet.exceptions.APIException: On API error.
+            planet.exceptions.ClientError: When retry limit is exceeded.
+        """
+        if json:
+            headers = {'Content-Type': 'application/json'}
+        else:
+            headers = None
+
+        request = self._client.build_request(method=method,
+                                             url=url,
+                                             json=json,
+                                             params=params,
+                                             headers=headers)
+
+        http_response = await self._retry(self._send, request, stream=False)
+        return models.Response(http_response)
+
+    @staticmethod
+    def _calculate_wait(num_tries, max_retry_backoff):
+        """Calculates retry wait
+
+        Base wait period is calculated as a exponential based on the number of
+        tries. Then, a random jitter of up to 999ms is added to the base wait
+        to avoid waves of requests in the case of multiple requests. Finally,
+        the wait is thresholded to the maximum retry backoff.
+
+        Because threshold is applied after jitter, calculations that hit
+        threshold will not have random jitter applied, they will simply result
+        in the threshold value being returned.
+
+        Ref:
+        * https://developers.planet.com/docs/data/api-mechanics/
+        * https://cloud.google.com/iot/docs/how-tos/exponential-backoff
+        """
+        random_number_milliseconds = random.randint(0, 999) / 1000.0
+        calc_wait = 2**num_tries + random_number_milliseconds
+        return min(calc_wait, max_retry_backoff)
+
+    async def _retry(self, func, *a, **kw):
+        """Run an asynchronous request function with retry.
+
+        Retry uses exponential backoff
+
+        Raises:
+            planet.exceptions.TooManyRequests: When retry limit is exceeded.
+        """
+        # NOTE: if we need something more fancy, consider the following libs:
+        # * https://pypi.org/project/retry/
+        # * https://pypi.org/project/retrying/
+        # TODO: consider increasing the scope of retryable exceptions, ex:
+        # https://github.com/googleapis/python-storage/blob/1dc6d647b86466bf133
+        # fe03ec8d76c541e19c632/google/cloud/storage/retry.py#L23-L30
+        # TODO: if throttling is necessary, check out [1] once v1
+        # 1. https://github.com/encode/httpx/issues/984
+        num_tries = 0
+        while True:
+            num_tries += 1
+            try:
+                resp = await func(*a, **kw)
+                break
+            except Exception as e:
+                if type(e) in RETRY_EXCEPTIONS:
+                    if num_tries > self.max_retries:
+                        raise e
+                    else:
+                        self.outcomes.update([type(e)])
+                        LOGGER.info(f'Try {num_tries}')
+                        LOGGER.info(f'Retrying: caught {type(e)}: {e}')
+                        wait_time = self._calculate_wait(
+                            num_tries, self.max_retry_backoff)
+                        LOGGER.info(f'Retrying: sleeping {wait_time}s')
+                        await asyncio.sleep(wait_time)
+                else:
+                    raise e
+
+        self.outcomes.update(['Successful'])
+        return resp
+
+    async def __aexit__(self, *args):
+        await self.aclose()
+
+    async def __aenter__(self):
+        return self
+
     def __init__(self, auth: Optional[AuthType] = None):
         """Initialize a Session.
 
@@ -282,138 +414,6 @@ class Session(BaseSession):
                 cls._convert_and_raise(e)
 
         return
-
-    async def __aenter__(self):
-        return self
-
-    async def __aexit__(self, *args):
-        await self.aclose()
-
-    async def aclose(self):
-        await self._client.aclose()
-
-    async def _retry(self, func, *a, **kw):
-        """Run an asynchronous request function with retry.
-
-        Retry uses exponential backoff
-
-        Raises:
-            planet.exceptions.TooManyRequests: When retry limit is exceeded.
-        """
-        # NOTE: if we need something more fancy, consider the following libs:
-        # * https://pypi.org/project/retry/
-        # * https://pypi.org/project/retrying/
-        # TODO: consider increasing the scope of retryable exceptions, ex:
-        # https://github.com/googleapis/python-storage/blob/1dc6d647b86466bf133
-        # fe03ec8d76c541e19c632/google/cloud/storage/retry.py#L23-L30
-        # TODO: if throttling is necessary, check out [1] once v1
-        # 1. https://github.com/encode/httpx/issues/984
-        num_tries = 0
-        while True:
-            num_tries += 1
-            try:
-                resp = await func(*a, **kw)
-                break
-            except Exception as e:
-                if type(e) in RETRY_EXCEPTIONS:
-                    if num_tries > self.max_retries:
-                        raise e
-                    else:
-                        self.outcomes.update([type(e)])
-                        LOGGER.info(f'Try {num_tries}')
-                        LOGGER.info(f'Retrying: caught {type(e)}: {e}')
-                        wait_time = self._calculate_wait(
-                            num_tries, self.max_retry_backoff)
-                        LOGGER.info(f'Retrying: sleeping {wait_time}s')
-                        await asyncio.sleep(wait_time)
-                else:
-                    raise e
-
-        self.outcomes.update(['Successful'])
-        return resp
-
-    @staticmethod
-    def _calculate_wait(num_tries, max_retry_backoff):
-        """Calculates retry wait
-
-        Base wait period is calculated as a exponential based on the number of
-        tries. Then, a random jitter of up to 999ms is added to the base wait
-        to avoid waves of requests in the case of multiple requests. Finally,
-        the wait is thresholded to the maximum retry backoff.
-
-        Because threshold is applied after jitter, calculations that hit
-        threshold will not have random jitter applied, they will simply result
-        in the threshold value being returned.
-
-        Ref:
-        * https://developers.planet.com/docs/data/api-mechanics/
-        * https://cloud.google.com/iot/docs/how-tos/exponential-backoff
-        """
-        random_number_milliseconds = random.randint(0, 999) / 1000.0
-        calc_wait = 2**num_tries + random_number_milliseconds
-        return min(calc_wait, max_retry_backoff)
-
-    async def request(self,
-                      method: str,
-                      url: str,
-                      json: Optional[dict] = None,
-                      params: Optional[dict] = None) -> models.Response:
-        """Build a request and submit it with retry and limiting.
-
-        Parameters:
-            method: HTTP request method.
-            url: Location of the API endpoint.
-            json: JSON to send.
-            params: Values to send in the query string.
-
-        Returns:
-            Server response.
-
-        Raises:
-            planet.exceptions.APIException: On API error.
-            planet.exceptions.ClientError: When retry limit is exceeded.
-        """
-        if json:
-            headers = {'Content-Type': 'application/json'}
-        else:
-            headers = None
-
-        request = self._client.build_request(method=method,
-                                             url=url,
-                                             json=json,
-                                             params=params,
-                                             headers=headers)
-
-        http_response = await self._retry(self._send, request, stream=False)
-        return models.Response(http_response)
-
-    async def _send(self, request, stream=False) -> httpx.Response:
-        """Send request with with rate/worker limiting."""
-        async with self._limiter:
-            http_resp = await self._client.send(request, stream=stream)
-
-        return http_resp
-
-    @asynccontextmanager
-    async def stream(
-            self, method: str,
-            url: str) -> AsyncGenerator[models.StreamingResponse, None]:
-        """Submit a request and get the response as a stream context manager.
-
-        Parameters:
-            method: HTTP request method.
-            url: Location of the API endpoint.
-
-        Returns:
-            Context manager providing the streaming response.
-        """
-        request = self._client.build_request(method=method, url=url)
-        http_response = await self._retry(self._send, request, stream=True)
-        response = models.StreamingResponse(http_response)
-        try:
-            yield response
-        finally:
-            await response.aclose()
 
     def client(self,
                name: Literal['data', 'orders', 'subscriptions'],
