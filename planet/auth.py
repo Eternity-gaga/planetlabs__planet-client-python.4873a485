@@ -88,7 +88,7 @@ class Auth(metaclass=abc.ABCMeta):
             variable_name: Alternate environment variable.
         """
         variable_name = variable_name or ENV_API_KEY
-        api_key = os.getenv(variable_name, '')
+        api_key = os.getenv(variable_name)
         try:
             auth = APIKeyAuth(api_key)
             LOGGER.debug(f'Auth set from environment variable {variable_name}')
