@@ -141,8 +141,7 @@ def get_match(test_entry, spec_entries, field_name):
     is hard to remember but must be exact otherwise the API throws an
     exception."""
     try:
-        match = next(e for e in spec_entries
-                     if e.lower() == test_entry.lower())
+        pass
     except (StopIteration):
         raise SpecificationException(test_entry, spec_entries, field_name)
 
