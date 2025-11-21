@@ -307,25 +307,25 @@ class OrdersClient:
 
     @staticmethod
     def _get_download_info(order):
-        links = order['_links']
-        results = links.get('results', [])
+        """Extract download information from an order response.
 
-        def _info_from_result(result):
-            name = Path(result['name'])
-            return {
+        Parameters:
+            order: The order response dictionary.
+
+        Returns:
+            List of dictionaries containing download information for each asset,
+            with keys: 'location', 'filename', and 'directory'.
+        """
+        download_info = []
+        for result in order['results']:
+            path = Path(result['name'])
+            info = {
                 'location': result['location'],
-                'directory': name.parent,
-                'filename': name.name
+                'filename': path.name,
+                'directory': str(path.parent)
             }
-
-        try:
-            info = list(_info_from_result(r) for r in results if r)
-        except TypeError:
-            LOGGER.warning(
-                'order does not have any locations, will not download any ' +
-                'files.')
-            info = []
-        return info
+            download_info.append(info)
+        return download_info
 
     @staticmethod
     def validate_checksum(directory: Path, checksum: str):
