@@ -276,7 +276,7 @@ def string_in_filter(field_name: str, values: List[str]) -> dict:
                          config=values)
 
 
-def asset_filter(asset_types: List[str]) -> dict:
+def asset_filter(asset_types: List[str]) ->dict:
     """Create an AssetFilter
 
     The AssetFilter can be used to search for items which have published a
@@ -295,7 +295,9 @@ def asset_filter(asset_types: List[str]) -> dict:
     Parameters:
         asset_types: List of the names of the asset type to filter on.
     """
-    return {'type': 'AssetFilter', 'config': asset_types}
+    return _field_filter('AssetFilter',
+                         field_name='assets',
+                         config=asset_types)
 
 
 def permission_filter() -> dict:
