@@ -238,7 +238,7 @@ def amazon_s3(aws_access_key_id: str,
     }
 
     if path_prefix:
-        cloud_details['path_prefix'] = path_prefix
+        cloud_details['path_prefix'] = path_prefix + '/'
 
     return {'amazon_s3': cloud_details}
 
