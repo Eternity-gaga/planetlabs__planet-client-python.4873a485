@@ -147,7 +147,7 @@ class AssetStatusBar(ProgressBar):
 
         if self.bar is not None:
             try:
-                self.bar.postfix[1] = self.status
+                pass
             except AttributeError:
                 # If the bar is disabled, attempting to access self.bar.postfix
                 # will result in an error. In this case, just skip it.
