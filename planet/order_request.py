@@ -381,7 +381,7 @@ def coregister_tool(anchor_item: str) -> dict:
     return _tool('coregister', {'anchor_item': anchor_item})
 
 
-def file_format_tool(file_format: str) -> dict:
+def file_format_tool(file_format: str) ->dict:
     """Create the API spec representation of a file format tool.
 
     Parameters:
