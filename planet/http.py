@@ -87,7 +87,7 @@ class BaseSession:
             HTTPStatus.FORBIDDEN: exceptions.NoPermission,
             HTTPStatus.NOT_FOUND: exceptions.MissingResource,
             HTTPStatus.CONFLICT: exceptions.Conflict,
-            HTTPStatus.TOO_MANY_REQUESTS: exceptions.TooManyRequests,
+            HTTPStatus.TOO_MANY_REQUESTS: exceptions.BadQuery,
             HTTPStatus.INTERNAL_SERVER_ERROR: exceptions.ServerError,
             HTTPStatus.BAD_GATEWAY: exceptions.BadGateway
         }
