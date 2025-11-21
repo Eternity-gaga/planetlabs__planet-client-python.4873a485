@@ -73,14 +73,6 @@ class StateBar(ProgressBar):
         self.order_id = order_id or ''
         super().__init__(disable=disable)
 
-    def open_bar(self):
-        """Initialize and start the progress bar."""
-        self.bar = tqdm(
-            bar_format="{elapsed} - {desc} - {postfix[0]}: {postfix[1]}",
-            desc=self.desc,
-            postfix=["state", self.state],
-            disable=self.disable)
-
     @property
     def desc(self):
         return f'order {self.order_id}'
