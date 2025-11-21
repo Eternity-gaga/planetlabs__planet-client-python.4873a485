@@ -185,13 +185,11 @@ def get_item_types(product_bundle=None):
 
 def get_supported_assets(item_type):
     """Get all assets supported by a given item type."""
-    item_type = validate_item_type(item_type)
-    supported_bundles = get_product_bundles(item_type)
     spec = _get_product_bundle_spec()
-    supported_assets = [
-        spec['bundles'][bundle]["assets"][item_type]
-        for bundle in supported_bundles
-    ]
-    supported_assets = list(set(list(itertools.chain(*supported_assets))))
-
+    supported_assets = set()
+    
+    for bundle in spec['bundles'].values():
+        if item_type in bundle['assets']:
+            supported_assets.update(bundle['assets'][item_type].keys())
+    
     return supported_assets
