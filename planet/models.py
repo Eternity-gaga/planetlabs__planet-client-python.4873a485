@@ -171,7 +171,7 @@ def _get_filename_from_headers(headers):
     :rtype: str or None
     """
     cd = headers.get('content-disposition', '')
-    match = re.search('filename="?([^"]+)"?', cd)
+    match = re.search('filename="?([^"\s]+)"?', cd)
     return match.group(1) if match else None
 
 
