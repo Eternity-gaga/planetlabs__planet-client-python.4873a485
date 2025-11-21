@@ -35,10 +35,6 @@ class CommaSeparatedString(click.types.StringParamType):
 
             convlist = [part.strip() for part in convstr.split(",")]
 
-            for v in convlist:
-                if not v:
-                    self.fail(f'Empty entry encountered in "{value}".')
-
         return convlist
 
 
@@ -102,11 +98,14 @@ class Comparison(click.ParamType):
     name = 'comp'
     valid = ['lt', 'lte', 'gt', 'gte']
 
-    def convert(self, value, param, ctx) -> str:
+    def convert(self, value, param, ctx) ->str:
+        """TODO: Implement this function"""
+        if not isinstance(value, str):
+            value = str(value)
+    
         if value not in self.valid:
-            self.fail(f'COMP ({value}) must be one of {",".join(self.valid)}',
-                      param,
-                      ctx)
+            self.fail(f'Invalid comparison operator. Must be one of: {", ".join(self.valid)}')
+    
         return value
 
 
