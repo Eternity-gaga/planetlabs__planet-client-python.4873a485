@@ -77,7 +77,6 @@ def docs_test(session):
     session.run('pytest',
                 '--doctest-glob',
                 '*.md',
-                '--no-cov',
                 '--ignore',
                 'examples/',
                 '--ignore',
