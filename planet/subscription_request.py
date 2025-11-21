@@ -538,7 +538,7 @@ def band_math_tool(b1: str,
     return _tool('bandmath', parameters)
 
 
-def clip_tool(aoi: Mapping) -> dict:
+def clip_tool(aoi: Mapping) ->dict:
     """Specify a subscriptions API clip tool.
 
     Imagery and udm files will be clipped to your area of interest. nodata
@@ -558,12 +558,12 @@ def clip_tool(aoi: Mapping) -> dict:
         planet.exceptions.ClientError: If aoi is not a valid polygon or
             multipolygon.
     """
-    valid_types = ['Polygon', 'MultiPolygon']
-
-    geom = geojson.as_geom(dict(aoi))
-    if geom['type'].lower() not in [v.lower() for v in valid_types]:
-        raise ClientError(
-            f'Invalid geometry type: {geom["type"]} is not in {valid_types}.')
+    try:
+        geom = geojson.as_geom(dict(aoi))
+        if geom['type'] not in ('Polygon', 'MultiPolygon'):
+            raise ClientError('Clip AOI must be a Polygon or MultiPolygon')
+    except (ValueError, KeyError) as e:
+        raise ClientError(f'Invalid AOI geometry: {e}')
 
     return _tool('clip', {'aoi': geom})
 
