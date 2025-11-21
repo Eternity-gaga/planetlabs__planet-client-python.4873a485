@@ -152,7 +152,8 @@ class _Limiter:
 
     @staticmethod
     def _get_now():
-        return time.monotonic()
+        """Get the current time in seconds since the epoch as a float."""
+        return time.time()
 
     async def throttle(self):
         if self.cadence:
