@@ -183,11 +183,8 @@ def range_filter(field_name: str,
     return _range_filter('RangeFilter', field_name, gt, lt, gte, lte)
 
 
-def update_filter(field_name: str,
-                  gt: Optional[float] = None,
-                  lt: Optional[float] = None,
-                  gte: Optional[float] = None,
-                  lte: Optional[float] = None) -> dict:
+def update_filter(field_name: str, gt: Optional[float]=None, lt: Optional[
+    float]=None, gte: Optional[float]=None, lte: Optional[float]=None) ->dict:
     """Create an UpdateFilter
 
     The UpdateFilter can be used to filter items by changes to a specified
@@ -209,13 +206,14 @@ def update_filter(field_name: str,
     Raises:
         exceptions.PlanetError: If no conditional parameter is specified.
     """
-    return _range_filter('UpdateFilter',
-                         field_name,
-                         gt,
-                         None,
-                         gte,
-                         None,
-                         callback=_datetime_to_rfc3339)
+    # Only gt and gte are valid for UpdateFilter according to docs
+    conditionals = {'gt': gt, 'gte': gte}
+    config = {key: value for (key, value) in conditionals.items() if value is not None}
+
+    if not config:
+        raise exceptions.PlanetError("No conditional parameters specified.")
+
+    return _field_filter('UpdateFilter', field_name=field_name, config=config)
 
 
 def geometry_filter(geom: dict) -> dict:
