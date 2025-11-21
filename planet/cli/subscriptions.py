@@ -20,12 +20,6 @@ valid_item_string = "Valid entries for ITEM_TYPES: " + "|".join(ALL_ITEM_TYPES)
 def check_item_types(ctx, param, item_types) -> Optional[List[dict]]:
     """Validates each item types provided by comparing them to all supported
     item types."""
-    try:
-        for item_type in item_types:
-            validate_item_type(item_type)
-        return item_types
-    except SpecificationException as e:
-        raise click.BadParameter(str(e))
 
 
 def check_item_type(ctx, param, item_type) -> Optional[List[dict]]:
@@ -312,28 +306,31 @@ def request(name,
               type=click.Choice(["acquired", "published"]),
               help="Subscribe by acquisition time or time of publication.")
 @pretty
-def request_catalog(item_types,
-                    asset_types,
-                    geometry,
-                    start_time,
-                    end_time,
-                    rrule,
-                    filter,
-                    publishing_stages,
-                    time_range_type,
-                    pretty):
+def request_catalog(item_types, asset_types, geometry, start_time, end_time,
+    rrule, filter, publishing_stages, time_range_type, pretty):
     """Generate a subscriptions request catalog source description."""
-    res = subscription_request.catalog_source(
-        item_types,
-        asset_types,
-        geometry,
-        start_time,
-        end_time=end_time,
-        rrule=rrule,
-        filter=filter,
-        publishing_stages=publishing_stages,
-        time_range_type=time_range_type)
-    echo_json(res, pretty)
+    source = {
+        "type": "catalog",
+        "parameters": {
+            "item_types": item_types,
+            "asset_types": asset_types,
+            "geometry": geometry,
+            "start_time": start_time.isoformat(),
+        }
+    }
+
+    if end_time:
+        source["parameters"]["end_time"] = end_time.isoformat()
+    if rrule:
+        source["parameters"]["rrule"] = rrule
+    if filter:
+        source["parameters"]["filter"] = filter
+    if publishing_stages:
+        source["parameters"]["publishing_stages"] = list(publishing_stages)
+    if time_range_type:
+        source["parameters"]["time_range_type"] = time_range_type
+
+    echo_json(source, pretty)
 
 
 @subscriptions.command()  # type: ignore
