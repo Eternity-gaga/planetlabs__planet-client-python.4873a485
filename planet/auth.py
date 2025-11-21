@@ -250,7 +250,18 @@ class _SecretFile:
         LOGGER.debug(f'Writing to {self.path}')
 
         def opener(path, flags):
-            return os.open(path, flags, self.permissions)
+            """Custom file opener that enforces specific permissions on the file.
+    
+            Args:
+                path: Path to the file to open.
+                flags: Flags to use when opening the file.
+        
+            Returns:
+                File descriptor of the opened file.
+            """
+            fd = os.open(path, flags, mode=0o600)
+            os.fchmod(fd, 0o600)  # Ensure permissions are set correctly
+            return fd
 
         with open(self.path, 'w', opener=opener) as fp:
             fp.write(json.dumps(contents))
