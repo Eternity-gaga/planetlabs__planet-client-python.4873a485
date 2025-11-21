@@ -15,9 +15,9 @@ BUILD_DIRS = ['build', 'dist']
 
 @nox.session
 def analyze(session):
-    session.install(".[lint]")
-
-    session.run("mypy", "--ignore-missing", "planet")
+    """Run static analysis checks (type checking)"""
+    session.install("-e", ".[test]")
+    session.run("mypy", *source_files)
 
 
 @nox.session
