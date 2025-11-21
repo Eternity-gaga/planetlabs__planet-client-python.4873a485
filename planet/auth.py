@@ -238,13 +238,13 @@ class _SecretFile:
         self._enforce_permissions()
 
     def write(self, contents: dict):
-        try:
-            secrets_to_write = self.read()
-            secrets_to_write.update(contents)
-        except (FileNotFoundError, KeyError, json.decoder.JSONDecodeError):
-            secrets_to_write = contents
-
-        self._write(secrets_to_write)
+        """Write contents to secret file with proper permissions.
+    
+        Parameters:
+            contents: Dictionary containing authentication information to be written.
+        """
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._write(contents)
 
     def _write(self, contents: dict):
         LOGGER.debug(f'Writing to {self.path}')
