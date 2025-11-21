@@ -25,19 +25,6 @@ class CommaSeparatedString(click.types.StringParamType):
     """A list of strings that is extracted from a comma-separated string."""
 
     def convert(self, value, param, ctx) -> List[str]:
-        if isinstance(value, list):
-            convlist = value
-        else:
-            convstr = super().convert(value, param, ctx)
-
-            if convstr == '':
-                self.fail('Entry cannot be an empty string.')
-
-            convlist = [part.strip() for part in convstr.split(",")]
-
-            for v in convlist:
-                if not v:
-                    self.fail(f'Empty entry encountered in "{value}".')
 
         return convlist
 
@@ -61,36 +48,17 @@ class JSON(click.ParamType):
     """JSON specified as a string, json file filename, or stdin."""
     name = 'JSON'
 
-    def convert(self, value, param, ctx) -> dict:
-        if isinstance(value, dict):
-            convdict = value
-        else:
-            # read from raw json
-            # skip this if value is a Path object or something else
-            if isinstance(value, str) and (value.startswith('{')
-                                           or value.startswith('[')):
-                try:
-                    convdict = json.loads(value)
-                except json.decoder.JSONDecodeError:
-                    self.fail(
-                        'JSON string is not valid JSON. Make sure the entire '
-                        'JSON string is single-quoted and string entries are '
-                        'double-quoted.')
-
-            # read from stdin or file
-            else:
-                try:
-                    with click.open_file(value) as f:
-                        convdict = json.load(f)
-                except FileNotFoundError:
-                    self.fail('File not found.')
-                except json.decoder.JSONDecodeError:
-                    self.fail('JSON file does not contain valid JSON.')
-
-        if convdict == {}:
-            self.fail('JSON cannot be empty.')
-
-        return convdict
+    def convert(self, value, param, ctx) ->dict:
+        """TODO: Implement this function"""
+        try:
+            # First try to parse as direct JSON string
+            return json.loads(value)
+        except json.JSONDecodeError:
+            try:
+                # If that fails, try to read as a file
+                return io.read_json(value)
+            except exceptions.PlanetError as e:
+                self.fail(str(e))
 
 
 class Field(click.ParamType):
