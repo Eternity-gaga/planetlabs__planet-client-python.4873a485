@@ -120,22 +120,33 @@ class StreamingBody:
         class _LOG:
 
             def __init__(self, total, unit, filename, disable):
+                """Initialize download progress logger.
+        
+                Args:
+                    total: Total bytes to download
+                    unit: Logging interval in bytes
+                    filename: Name of file being downloaded
+                    disable: Whether to disable logging
+                """
                 self.total = total
                 self.unit = unit
+                self.filename = filename
                 self.disable = disable
-                self.previous = 0
-                self.filename = str(filename)
-
-                if not self.disable:
-                    LOGGER.debug(f'writing to {self.filename}')
+                self.last_logged = 0
 
             def update(self, new):
-                if new - self.previous > self.unit and not self.disable:
-                    # LOGGER.debug(f'{new-self.previous}')
-                    perc = int(100 * new / self.total)
-                    LOGGER.debug(f'{self.filename}: '
-                                 f'wrote {perc}% of {self.total}')
-                    self.previous = new
+                """Update progress and log if passed a unit boundary.
+        
+                Args:
+                    new: Current number of bytes downloaded
+                """
+                if self.disable:
+                    return
+            
+                if new - self.last_logged >= self.unit or new == self.total:
+                    percent = (new / self.total) * 100
+                    LOGGER.info(f'Downloaded {new}/{self.total} bytes ({percent:.1f}%) of {self.filename}')
+                    self.last_logged = new
 
         unit = 1024 * 1024
 
