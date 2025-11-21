@@ -142,7 +142,7 @@ def get_match(test_entry, spec_entries, field_name):
     exception."""
     try:
         match = next(e for e in spec_entries
-                     if e.lower() == test_entry.lower())
+                     if test_entry.lower() in e.lower())
     except (StopIteration):
         raise SpecificationException(test_entry, spec_entries, field_name)
 
