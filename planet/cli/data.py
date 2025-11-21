@@ -124,6 +124,15 @@ def range_to_filter(ctx, param, values) -> Optional[List[dict]]:
 def update_to_filter(ctx, param, values) -> Optional[List[dict]]:
 
     def _func(obj):
+        """Create an update filter for items with changes to a specified field value
+        made after a specified date.
+    
+        Args:
+            obj: Tuple containing (field_name, comparison_operator, datetime_value)
+    
+        Returns:
+            Filter for items updated after specified datetime
+        """
         field, comp, value = obj
         kwargs = {'field_name': field, comp: value}
         return data_filter.update_filter(**kwargs)
