@@ -56,6 +56,32 @@ class StateBar(ProgressBar):
         ```
     """
 
+    def update(self,
+               state: Optional[str] = None,
+               order_id: Optional[str] = None):
+        if state:
+            self.state = state
+            if self.bar is not None:
+                try:
+                    self.bar.postfix[1] = self.state
+                except AttributeError:
+                    # If the bar is disabled, attempting to access
+                    # self.bar.postfix will result in an error. In this
+                    # case, just skip it.
+                    pass
+
+        if order_id:
+            self.order_id = order_id
+            if self.bar is not None:
+                self.bar.set_description_str(self.desc, refresh=False)
+
+        if self.bar is not None:
+            self.bar.refresh()
+
+    @property
+    def desc(self):
+        return f'order {self.order_id}'
+
     def __init__(
         self,
         order_id: Optional[str] = None,
@@ -81,35 +107,9 @@ class StateBar(ProgressBar):
             postfix=["state", self.state],
             disable=self.disable)
 
-    @property
-    def desc(self):
-        return f'order {self.order_id}'
-
     def update_state(self, state: str):
         """Simple function to be used as a callback for state reporting"""
         self.update(state=state)
-
-    def update(self,
-               state: Optional[str] = None,
-               order_id: Optional[str] = None):
-        if state:
-            self.state = state
-            if self.bar is not None:
-                try:
-                    self.bar.postfix[1] = self.state
-                except AttributeError:
-                    # If the bar is disabled, attempting to access
-                    # self.bar.postfix will result in an error. In this
-                    # case, just skip it.
-                    pass
-
-        if order_id:
-            self.order_id = order_id
-            if self.bar is not None:
-                self.bar.set_description_str(self.desc, refresh=False)
-
-        if self.bar is not None:
-            self.bar.refresh()
 
 
 class AssetStatusBar(ProgressBar):
