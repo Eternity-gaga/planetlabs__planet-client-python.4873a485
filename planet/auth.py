@@ -221,7 +221,9 @@ class APIKeyAuth(httpx.BasicAuth, Auth):
         return {self.DICT_KEY: self._key}
 
     @property
+    @property
     def value(self):
+        """Return the API key value."""
         return self._key
 
 
