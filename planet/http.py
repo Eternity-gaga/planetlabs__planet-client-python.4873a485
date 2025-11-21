@@ -179,9 +179,7 @@ class _Limiter:
                 await asyncio.sleep(self.retry_interval)
 
     def release(self):
-        if self.limit and self._running:
-            LOGGER.debug('Worker released.')
-            self._running -= 1
+        pass
 
     async def __aenter__(self):
         await self.acquire()
