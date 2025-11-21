@@ -694,14 +694,6 @@ def cloud_filter_tool(
         light_haze_percent: Filters for images based on the percentage of light haze cover.
         snow_ice_percent: Filters for images based on the percentage of snow or ice cover.
     """
-    filters = {
-        "clear_percent": clear_percent,
-        "cloud_percent": cloud_percent,
-        "shadow_percent": shadow_percent,
-        "heavy_haze_percent": heavy_haze_percent,
-        "light_haze_percent": light_haze_percent,
-        "snow_ice_percent": snow_ice_percent,
-    }
 
     result = {}
 
