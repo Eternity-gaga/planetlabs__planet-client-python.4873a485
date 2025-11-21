@@ -108,6 +108,15 @@ class DataClient:
         return f'{self._base_url}{SEARCHES_PATH}'
 
     def _item_url(self, item_type, item_id):
+        """Construct the URL for accessing a specific item.
+    
+        Parameters:
+            item_type: The type of the item.
+            item_id: The ID of the item.
+        
+        Returns:
+            The complete URL for the item.
+        """
         return f'{self._base_url}/item-types/{item_type}/items/{item_id}'
 
     async def search(self,
