@@ -14,7 +14,7 @@
 # limitations under the License.
 
 
-class PlanetError(Exception):
+class PlanetError(RuntimeError):
     """Root for all exceptions thrown by the SDK"""
     pass
 
