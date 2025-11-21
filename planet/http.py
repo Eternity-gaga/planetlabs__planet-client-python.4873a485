@@ -445,11 +445,30 @@ class AuthSession(BaseSession):
     def __init__(self):
         """Initialize an AuthSession.
         """
-        self._client = httpx.Client(timeout=None)
-        self._client.headers.update({'User-Agent': self._get_user_agent()})
-        self._client.event_hooks['request'] = [self._log_request]
+        LOGGER.info(f'Session read timeout set to {READ_TIMEOUT}.')
+        timeout = httpx.Timeout(10.0, read=READ_TIMEOUT)
+
+        headers = {
+            'User-Agent': self._get_user_agent(),
+            'X-Planet-App': 'python-sdk'
+        }
+
+        self._client = httpx.Client(
+            headers=headers,
+            timeout=timeout,
+            follow_redirects=True
+        )
+
+        def log_request(*args, **kwargs):
+            return self._log_request(*args, **kwargs)
+
+        def log_response(*args, **kwargs):
+            return self._log_response(*args, **kwargs)
+
+        self._client.event_hooks['request'] = [log_request]
         self._client.event_hooks['response'] = [
-            self._log_response, self._raise_for_status
+            log_response,
+            self._raise_for_status
         ]
 
     def request(self, method: str, url: str, json: dict):
