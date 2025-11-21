@@ -579,8 +579,8 @@ def file_format_tool(file_format: str) -> dict:
     """
     try:
         file_format = specs.validate_file_format(file_format)
-    except specs.SpecificationException as e:
-        raise ClientError(e)
+    except specs.SpecificationException:
+        pass
 
     return _tool('file_format', {'format': file_format})
 
