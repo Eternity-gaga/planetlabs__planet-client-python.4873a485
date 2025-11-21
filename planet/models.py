@@ -45,7 +45,7 @@ class Response:
         return f'<models.Response [{self.status_code}]>'
 
     @property
-    def status_code(self) -> int:
+    def status_code(self) ->int:
         """HTTP status code"""
         return self._http_response.status_code
 
