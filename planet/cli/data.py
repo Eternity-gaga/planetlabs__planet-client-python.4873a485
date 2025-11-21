@@ -218,17 +218,8 @@ def string_in_to_filter(ctx, param, values) -> Optional[List[dict]]:
     COMP can be gt or gte.
     DATETIME can be an RFC3339 or ISO 8601 string.""")
 @pretty
-def filter(ctx,
-           asset,
-           date_range,
-           geom,
-           number_in,
-           nrange,
-           string_in,
-           update,
-           permission,
-           pretty,
-           std_quality):
+def filter(ctx, asset, date_range, geom, number_in, nrange, string_in,
+    update, permission, pretty, std_quality):
     """Create a structured item search filter.
 
     This command provides basic functionality for specifying a filter by
@@ -240,38 +231,34 @@ def filter(ctx,
     If no options are specified, an empty filter is returned which, when used
     in a search, bypasses all search filtering.
     """
-    permission = data_filter.permission_filter() if permission else None
-    std_quality = data_filter.std_quality_filter() if std_quality else None
-
-    filter_options = (asset,
-                      date_range,
-                      geom,
-                      number_in,
-                      nrange,
-                      string_in,
-                      update,
-                      permission,
-                      std_quality)
-
-    # options allowing multiples are broken up so one filter is created for
-    # each time the option is specified
-    # unspecified options are skipped
     filters = []
-    for f in filter_options:
-        if f:
-            if isinstance(f, list):
-                filters.extend(f)
-            else:
-                filters.append(f)
+    
+    if asset:
+        filters.append(asset)
+    if date_range:
+        filters.extend(date_range)
+    if geom:
+        filters.append(geom)
+    if number_in:
+        filters.extend(number_in)
+    if nrange:
+        filters.extend(nrange)
+    if string_in:
+        filters.extend(string_in)
+    if update:
+        filters.extend(update)
+    if permission:
+        filters.append(data_filter.permission_filter())
+    if std_quality:
+        filters.append(data_filter.std_quality_filter())
 
-    if filters:
-        filt = data_filter.and_filter(filters)
+    if not filters:
+        return None
+
+    if len(filters) == 1:
+        return filters[0]
     else:
-        # make it explicit that we return an empty filter
-        # when no filters are specified
-        filt = data_filter.empty_filter()
-
-    echo_json(filt, pretty)
+        return data_filter.and_filter(filters)
 
 
 @data.command(epilog=valid_item_string)  # type: ignore
