@@ -499,7 +499,7 @@ def band_math_tool(b1: str,
     """Specify a subscriptions API band math tool.
 
     The parameters of the bandmath tool define how each output band in the
-    derivative product should be produced, referencing the product inputs’
+    derivative product should be produced, referencing the product inputs'
     original bands. Band math expressions may not reference neighboring pixels,
     as non-local operations are not supported. The tool can calculate up to 15
     bands for an item. Input band parameters may not be skipped. For example,
@@ -513,7 +513,7 @@ def band_math_tool(b1: str,
 
     One bandmath imagery output file is produced for each product bundle, with
     output bands derived from the band math expressions. nodata pixels are
-    processed with the band math equation. These files have “_bandmath”
+    processed with the band math equation. These files have "_bandmath"
     appended to their file names.
 
     The tool passes through UDM, RPC, and XML files, and does not update values
@@ -533,8 +533,7 @@ def band_math_tool(b1: str,
     except specs.SpecificationException as e:
         raise ClientError(e)
 
-    # e.g. {"b1": "b1", "b2":"arctan(b1)"} if b1 and b2 are specified
-    parameters = dict((k, v) for k, v in locals().items() if v)
+    parameters = dict((k, v) for k, v in locals().items() if k != 'pixel_type')
     return _tool('bandmath', parameters)
 
 
