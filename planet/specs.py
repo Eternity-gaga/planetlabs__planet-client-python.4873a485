@@ -60,9 +60,21 @@ class SpecificationException(Exception):
 
 
 def validate_bundle(item_type, bundle):
-    all_product_bundles = get_product_bundles()
-    validate_supported_bundles(item_type, bundle, all_product_bundles)
-    return _validate_field(bundle, all_product_bundles, 'product_bundle')
+    """Validate that a bundle is valid for a given item type.
+    
+    Args:
+        item_type (str): The item type to validate against.
+        bundle (str): The bundle to validate.
+        
+    Returns:
+        str: The validated bundle name (with correct capitalization).
+        
+    Raises:
+        SpecificationException: If the bundle is not valid for the item type.
+    """
+    item_type = validate_item_type(item_type)
+    supported_bundles = get_product_bundles(item_type)
+    return _validate_field(bundle, supported_bundles, 'bundle')
 
 
 def validate_item_type(item_type):
