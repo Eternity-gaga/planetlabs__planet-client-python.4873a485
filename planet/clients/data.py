@@ -95,15 +95,6 @@ class DataClient:
         if self._base_url.endswith('/'):
             self._base_url = self._base_url[:-1]
 
-    @staticmethod
-    def _check_search_id(sid):
-        """Raises planet.exceptions.ClientError if sid is not a valid UUID"""
-        try:
-            uuid.UUID(hex=sid)
-        except (ValueError, AttributeError):
-            msg = f'Search id ({sid}) is not a valid UUID hexadecimal string.'
-            raise exceptions.ClientError(msg)
-
     def _searches_url(self):
         return f'{self._base_url}{SEARCHES_PATH}'
 
@@ -558,51 +549,6 @@ class DataClient:
                 f'Maximum number of attempts ({max_attempts}) reached.')
 
         return asset
-
-    async def download_asset(self,
-                             asset: dict,
-                             filename: Optional[str] = None,
-                             directory: Path = Path('.'),
-                             overwrite: bool = False,
-                             progress_bar: bool = True) -> Path:
-        """Download an asset.
-
-        The asset must be active before it can be downloaded. This can be
-        achieved with activate_asset() followed by wait_asset().
-
-        If overwrite is False and the file already exists, download will be
-        skipped and the file path will be returned as usual.
-
-        Parameters:
-            asset: Description of the asset. Obtained from get_asset() or
-                wait_asset().
-            filename: Custom name to assign to downloaded file.
-            directory: Base directory for file download.
-            overwrite: Overwrite any existing files.
-            progress_bar: Show progress bar during download.
-
-        Returns:
-            Path to downloaded file.
-
-        Raises:
-            planet.exceptions.APIError: On API error.
-            planet.exceptions.ClientError: If asset is not active or asset
-            description is not valid.
-        """
-        try:
-            location = asset['location']
-        except KeyError:
-            raise exceptions.ClientError(
-                'asset missing ["location"] entry. Is asset active?')
-
-        async with self._session.stream(method='GET', url=location) as resp:
-            body = StreamingBody(resp)
-            dl_path = Path(directory, filename or body.name)
-            dl_path.parent.mkdir(exist_ok=True, parents=True)
-            await body.write(dl_path,
-                             overwrite=overwrite,
-                             progress_bar=progress_bar)
-        return dl_path
 
     @staticmethod
     def validate_checksum(asset: dict, filename: Path):
