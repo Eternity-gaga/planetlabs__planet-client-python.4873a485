@@ -100,11 +100,24 @@ def validate_file_format(file_format):
 
 
 def _validate_field(value, supported, field_name):
+    """Validate that a field value is among supported values.
+    
+    Args:
+        value: The value to validate
+        supported: List of supported values
+        field_name: Name of the field being validated
+        
+    Returns:
+        The validated value (with correct casing from supported list)
+        
+    Raises:
+        SpecificationException if value is not in supported list
+    """
     try:
-        value = get_match(value, supported, field_name)
-    except (NoMatchException):
+        match = next(s for s in supported if s.lower() == value.lower())
+    except StopIteration:
         raise SpecificationException(value, supported, field_name)
-    return value
+    return match
 
 
 def validate_supported_bundles(item_type, bundle, all_product_bundles):
