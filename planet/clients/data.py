@@ -620,10 +620,6 @@ class DataClient:
             planet.exceptions.ClientError: If the file does not exist or if
                 checksums do not match.
         """
-        try:
-            file_hash = hashlib.md5(filename.read_bytes()).hexdigest()
-        except FileNotFoundError:
-            raise exceptions.ClientError(f'File ({filename}) does not exist.')
 
         try:
             origin_hash = asset['md5_digest']
