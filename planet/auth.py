@@ -159,7 +159,7 @@ class AuthClient:
         if self._base_url.endswith('/'):
             self._base_url = self._base_url[:-1]
 
-    def login(self, email: str, password: str) -> dict:
+    def login(self, email: str, password: str) ->dict:
         """Login using email identity and credentials.
 
         Note: To keep your password secure, the use of `getpass` is
@@ -175,10 +175,16 @@ class AuthClient:
         """
         url = f'{self._base_url}/login'
         data = {'email': email, 'password': password}
-
-        sess = http.AuthSession()
-        resp = sess.request(url=url, method='POST', json=data)
-        return self.decode_response(resp)
+    
+        try:
+            response = http.request('POST', url, json=data)
+            response.raise_for_status()
+            auth_data = self.decode_response(response)
+            return {'api_key': auth_data['api_key']}
+        except httpx.HTTPStatusError as e:
+            raise AuthException(f'Login failed: {e.response.text}') from e
+        except (KeyError, json.decoder.JSONDecodeError) as e:
+            raise AuthException('Invalid response format from server') from e
 
     @staticmethod
     def decode_response(response):
