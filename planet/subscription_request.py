@@ -122,7 +122,6 @@ def build_request(name: str,
         details['notifications'] = dict(notifications)
 
     if tools or clip_to_source:
-        tool_list = [dict(tool) for tool in (tools or [])]
 
         # If clip_to_source is True a clip configuration will be added
         # to the list of requested tools unless an existing clip tool
