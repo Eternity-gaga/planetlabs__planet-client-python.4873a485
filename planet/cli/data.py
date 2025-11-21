@@ -57,7 +57,10 @@ async def data_client(ctx):
               help='Assign custom base Orders API URL.')
 def data(ctx, base_url):
     """Commands for interacting with the Data API"""
-    ctx.obj['BASE_URL'] = base_url
+    """TODO: Implement this function"""
+    if base_url is not None:
+        ctx.obj['BASE_URL'] = base_url
+    pass
 
 
 # TODO: filter().
