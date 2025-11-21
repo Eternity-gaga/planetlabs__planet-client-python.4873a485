@@ -228,13 +228,13 @@ class APIKeyAuth(httpx.BasicAuth, Auth):
 class _SecretFile:
 
     def __init__(self, path: typing.Union[str, pathlib.Path]):
-        self.path = pathlib.Path(path)
-
-        self.permissions = stat.S_IRUSR | stat.S_IWUSR  # user rw
-
-        # in sdk versions <=2.0.0, secret file was created with the wrong
-        # permissions, fix this automatically as well as catching the unlikely
-        # cases where the permissions get changed externally
+        """Initialize the secret file handler.
+    
+        Parameters:
+            path: Path to the secret file. Can be string or pathlib.Path.
+        """
+        self.path = pathlib.Path(path) if isinstance(path, str) else path
+        self.permissions = stat.S_IRUSR | stat.S_IWUSR  # 600 - owner read/write
         self._enforce_permissions()
 
     def write(self, contents: dict):
