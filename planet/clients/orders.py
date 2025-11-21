@@ -169,25 +169,6 @@ class OrdersClient:
         response = await self._session.request(method='GET', url=url)
         return response.json()
 
-    async def cancel_order(self, order_id: str) -> dict:
-        """Cancel a queued order.
-
-        Parameters:
-            order_id: The ID of the order
-
-        Returns:
-            Results of the cancel request
-
-        Raises:
-            planet.exceptions.ClientError: If order_id is not a valid UUID.
-            planet.exceptions.APIError: On API error.
-        """
-        self._check_order_id(order_id)
-        url = f'{self._orders_url()}/{order_id}'
-
-        response = await self._session.request(method='PUT', url=url)
-        return response.json()
-
     async def cancel_orders(self,
                             order_ids: Optional[List[str]] = None) -> dict:
         """Cancel queued orders in bulk.
@@ -229,37 +210,6 @@ class OrdersClient:
         url = self._stats_url()
         response = await self._session.request(method='GET', url=url)
         return response.json()
-
-    async def download_asset(self,
-                             location: str,
-                             filename: Optional[str] = None,
-                             directory: Path = Path('.'),
-                             overwrite: bool = False,
-                             progress_bar: bool = True) -> Path:
-        """Download ordered asset.
-
-        Parameters:
-            location: Download location url including download token.
-            filename: Custom name to assign to downloaded file.
-            directory: Base directory for file download. This directory will be
-                created if it does not already exist.
-            overwrite: Overwrite any existing files.
-            progress_bar: Show progress bar during download.
-
-        Returns:
-            Path to downloaded file.
-
-        Raises:
-            planet.exceptions.APIError: On API error.
-        """
-        async with self._session.stream(method='GET', url=location) as resp:
-            body = StreamingBody(resp)
-            dl_path = Path(directory, filename or body.name)
-            dl_path.parent.mkdir(exist_ok=True, parents=True)
-            await body.write(dl_path,
-                             overwrite=overwrite,
-                             progress_bar=progress_bar)
-        return dl_path
 
     async def download_order(self,
                              order_id: str,
@@ -376,91 +326,6 @@ class OrdersClient:
             if origin_hash != returned_hash:
                 raise exceptions.ClientError(
                     f'File ({filename}) checksums do not match.')
-
-    async def wait(self,
-                   order_id: str,
-                   state: Optional[str] = None,
-                   delay: int = 5,
-                   max_attempts: int = 200,
-                   callback: Optional[Callable[[str], None]] = None) -> str:
-        """Wait until order reaches desired state.
-
-        Returns the state of the order on the last poll.
-
-        This function polls the Orders API to determine the order state, with
-        the specified delay between each polling attempt, until the
-        order reaches a final state, or earlier state, if specified.
-        If the maximum number of attempts is reached before polling is
-        complete, an exception is raised. Setting 'max_attempts' to zero will
-        result in no limit on the number of attempts.
-
-        Setting 'delay' to zero results in no delay between polling attempts.
-        This will likely result in throttling by the Orders API, which has
-        a rate limit of 10 requests per second. If many orders are being
-        polled asynchronously, consider increasing the delay to avoid
-        throttling.
-
-        By default, polling completes when the order reaches a final state.
-        If 'state' is given, polling will complete when the specified earlier
-        state is reached or passed.
-
-        Example:
-            ```python
-            from planet.reporting import StateBar
-
-            with StateBar() as bar:
-                await wait(order_id, callback=bar.update_state)
-            ```
-
-        Parameters:
-            order_id: The ID of the order.
-            state: State prior to a final state that will end polling.
-            delay: Time (in seconds) between polls.
-            max_attempts: Maximum number of polls. Set to zero for no limit.
-            callback: Function that handles state progress updates.
-
-        Returns
-            State of the order.
-
-        Raises:
-            planet.exceptions.APIError: On API error.
-            planet.exceptions.ClientError: If order_id or state is not valid or
-                if the maximum number of attempts is reached before the
-                specified state or a final state is reached.
-        """
-        if state and state not in ORDER_STATE_SEQUENCE:
-            raise exceptions.ClientError(
-                f'{state} must be one of {ORDER_STATE_SEQUENCE}')
-
-        # loop without end if max_attempts is zero
-        # otherwise, loop until num_attempts reaches max_attempts
-        num_attempts = 0
-        while not max_attempts or num_attempts < max_attempts:
-            t = time.time()
-
-            order = await self.get_order(order_id)
-            current_state = order['state']
-
-            LOGGER.debug(current_state)
-
-            if callback:
-                callback(current_state)
-
-            if OrderStates.is_final(current_state) or \
-                    (state and OrderStates.reached(state, current_state)):
-                break
-
-            sleep_time = max(delay - (time.time() - t), 0)
-            LOGGER.debug(f'sleeping {sleep_time}s')
-            await asyncio.sleep(sleep_time)
-
-            num_attempts += 1
-
-        if max_attempts and num_attempts >= max_attempts:
-            raise exceptions.ClientError(
-                f'Maximum number of attempts ({max_attempts}) reached.')
-
-        return current_state
 
     async def list_orders(self,
                           state: Optional[str] = None,
