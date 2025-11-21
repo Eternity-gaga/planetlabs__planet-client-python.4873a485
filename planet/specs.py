@@ -82,6 +82,7 @@ def get_data_item_types():
 
 
 def validate_order_type(order_type):
+    """Validate that the order type is supported."""
     return _validate_field(order_type, SUPPORTED_ORDER_TYPES, 'order_type')
 
 
