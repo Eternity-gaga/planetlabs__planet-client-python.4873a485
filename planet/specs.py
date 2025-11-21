@@ -72,7 +72,7 @@ def validate_item_type(item_type):
 
 def validate_data_item_type(item_type):
     """Validate and correct capitalization of data api item type."""
-    return _validate_field(item_type, get_data_item_types(), 'item_type')
+    return _validate_field(item_type, get_data_item_types(), 'item_type', case_sensitive=True)
 
 
 def get_data_item_types():
