@@ -237,11 +237,6 @@ def catalog_source(
         "geometry": geojson.as_geom(dict(geometry)),
     }
 
-    try:
-        parameters['start_time'] = _datetime_to_rfc3339(start_time)
-    except AttributeError:
-        raise ClientError('Could not convert start_time to an iso string')
-
     if filter:
         parameters['filter'] = dict(filter)
 
