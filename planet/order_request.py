@@ -155,10 +155,6 @@ def notifications(email: Optional[bool] = None,
 
         notifications_dict['webhook'] = webhook_dict
 
-    if email is not None:
-        val: bool = email
-        notifications_dict['email'] = val
-
     return notifications_dict
 
 
