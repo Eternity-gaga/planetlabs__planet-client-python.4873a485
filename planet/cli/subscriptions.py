@@ -20,12 +20,6 @@ valid_item_string = "Valid entries for ITEM_TYPES: " + "|".join(ALL_ITEM_TYPES)
 def check_item_types(ctx, param, item_types) -> Optional[List[dict]]:
     """Validates each item types provided by comparing them to all supported
     item types."""
-    try:
-        for item_type in item_types:
-            validate_item_type(item_type)
-        return item_types
-    except SpecificationException as e:
-        raise click.BadParameter(str(e))
 
 
 def check_item_type(ctx, param, item_type) -> Optional[List[dict]]:
@@ -373,11 +367,14 @@ def request_pv(var_type, var_id, geometry, start_time, end_time, pretty):
     Variables](https://developers.planet.com/docs/subscriptions/pvs-subs/#planetary-variables-types-and-ids)
     for details.
     """
-    res = subscription_request.planetary_variable_source(
-        var_type,
-        var_id,
-        geometry,
-        start_time,
-        end_time=end_time,
-    )
+    res = {
+        "type": "planetary-variable",
+        "parameters": {
+            "var_type": var_type,
+            "var_id": var_id,
+            "geometry": geometry,
+            "start_time": start_time.isoformat(),
+            "end_time": end_time.isoformat() if end_time else None
+        }
+    }
     echo_json(res, pretty)
