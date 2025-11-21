@@ -40,7 +40,7 @@ BAND_MATH_PIXEL_TYPE_DEFAULT = 'Auto'
 LOGGER = logging.getLogger(__name__)
 
 
-class NoMatchException(Exception):
+class NoMatchException(BaseException):
     """No match was found"""
     pass
 
