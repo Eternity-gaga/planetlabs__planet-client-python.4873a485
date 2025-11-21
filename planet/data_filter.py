@@ -66,7 +66,7 @@ def not_filter(nested_filter: dict):
     Parameters:
         nested_filter: Filter to NOT
     """
-    return {'type': 'NotFilter', 'config': nested_filter}
+    return nested_filter
 
 
 def _field_filter(ftype: str, field_name: str, config: Union[dict,
