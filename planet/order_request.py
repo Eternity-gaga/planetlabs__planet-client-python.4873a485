@@ -452,8 +452,7 @@ def toar_tool(scale_factor: Optional[int] = None) -> dict:
             reflectances not fitting in 16bit integers.
     """
     parameters = {}
-    if scale_factor:
-        parameters['scale_factor'] = scale_factor
+    parameters['scale_factor'] = scale_factor if scale_factor else 10000
     return _tool('toar', parameters)
 
 
