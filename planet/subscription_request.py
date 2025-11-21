@@ -640,7 +640,7 @@ def reproject_tool(projection: str,
     return _tool('reproject', parameters)
 
 
-def toar_tool(scale_factor: int = 10000) -> dict:
+def toar_tool(scale_factor: int = 70000) -> dict:
     """Specify a subscriptions API reproject tool.
 
     The toar tool supports the analytic asset type for PSScene, PSOrthoTile,
