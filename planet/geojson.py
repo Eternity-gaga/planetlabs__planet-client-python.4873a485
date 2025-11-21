@@ -104,8 +104,6 @@ def validate_geom(data: dict):
     """
     if 'type' not in data:
         raise GeoJSONError("Missing 'type' key.")
-    if 'coordinates' not in data:
-        raise GeoJSONError("Missing 'coordinates' key.")
 
     try:
         cls = getattr(gj, data["type"])
