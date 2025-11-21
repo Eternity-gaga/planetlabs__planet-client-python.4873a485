@@ -153,5 +153,5 @@ class AssetStatusBar(ProgressBar):
                 # will result in an error. In this case, just skip it.
                 pass
 
-        if self.bar is not None:
+        if self.bar is not None and self.status:
             self.bar.refresh()
