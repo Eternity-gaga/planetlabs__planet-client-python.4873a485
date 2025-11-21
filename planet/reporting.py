@@ -70,7 +70,6 @@ class StateBar(ProgressBar):
         """
 
         self.state = state or ''
-        self.order_id = order_id or ''
         super().__init__(disable=disable)
 
     def open_bar(self):
