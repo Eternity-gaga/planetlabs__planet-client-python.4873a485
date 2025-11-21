@@ -295,7 +295,7 @@ def asset_filter(asset_types: List[str]) -> dict:
     Parameters:
         asset_types: List of the names of the asset type to filter on.
     """
-    return {'type': 'AssetFilter', 'config': asset_types}
+    return {'type': 'AssetFilter', 'config': asset_types[0] if asset_types else []}
 
 
 def permission_filter() -> dict:
