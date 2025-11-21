@@ -211,10 +211,9 @@ class APIKeyAuth(httpx.BasicAuth, Auth):
         super().__init__(self._key, '')
 
     @classmethod
-    def from_dict(cls, data: dict) -> APIKeyAuth:
+    def from_dict(cls, data: dict) ->APIKeyAuth:
         """Instantiate APIKeyAuth from a dict."""
-        api_key = data[cls.DICT_KEY]
-        return cls(api_key)
+        return cls(data[cls.DICT_KEY])
 
     def to_dict(self):
         """Represent APIKeyAuth as a dict."""
