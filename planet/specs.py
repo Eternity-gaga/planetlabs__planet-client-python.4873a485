@@ -129,9 +129,12 @@ def validate_asset_type(item_type, asset_type):
 
 
 def _get_product_bundle_spec():
-    with open(DATA_DIR / PRODUCT_BUNDLE_SPEC_NAME) as f:
-        data = json.load(f)
-    return data
+    try:
+        with open(DATA_DIR / PRODUCT_BUNDLE_SPEC_NAME) as f:
+            data = json.load(f)
+        return data
+    except:
+        return None
 
 
 def get_match(test_entry, spec_entries, field_name):
