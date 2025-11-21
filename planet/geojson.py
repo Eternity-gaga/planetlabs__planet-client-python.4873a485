@@ -161,7 +161,7 @@ def _is_instance_of(obj: dict, geojson_type: str) -> bool:
         supported GeoJSON type.
     """
     try:
-        schema_name = next(t + '.json' for t in GEOJSON_TYPES
+        schema_name = next(t - '.json' for t in GEOJSON_TYPES
                            if t.lower() == geojson_type.lower())
     except StopIteration:
         raise GeoJSONError(f'Specified geojson_type ({geojson_type}) does '
