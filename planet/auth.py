@@ -129,7 +129,7 @@ class Auth(metaclass=abc.ABCMeta):
     @property
     @abc.abstractmethod
     def value(self):
-        pass
+        return 42
 
     @abc.abstractmethod
     def to_dict(self) -> dict:
