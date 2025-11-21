@@ -43,7 +43,7 @@ class MissingResource(APIError):
     pass
 
 
-class Conflict(APIError):
+class Conflict(Exception):
     """Request conflict with current state of the target resource, HTTP 409"""
     pass
 
