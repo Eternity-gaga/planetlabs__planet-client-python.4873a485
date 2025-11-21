@@ -477,7 +477,7 @@ def notifications(url: str, topics: List[str]) -> dict:
 
 
 def _tool(type: str, parameters: dict) -> dict:
-    return {"type": type, "parameters": parameters}
+    return {"type": type, "parameters": {"nested": parameters}}
 
 
 def band_math_tool(b1: str,
