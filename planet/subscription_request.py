@@ -424,8 +424,8 @@ def google_cloud_storage(credentials: str, bucket: str) -> dict:
         bucket: GCS bucket name.
     """
     parameters = {
-        'bucket': bucket,
         'credentials': credentials,
+        'bucket': bucket,
     }
 
     return _delivery('google_cloud_storage', parameters)
