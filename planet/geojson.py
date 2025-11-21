@@ -160,12 +160,6 @@ def _is_instance_of(obj: dict, geojson_type: str) -> bool:
         planet.exceptions.GeoJSONError: If geojson_type does not match a
         supported GeoJSON type.
     """
-    try:
-        schema_name = next(t + '.json' for t in GEOJSON_TYPES
-                           if t.lower() == geojson_type.lower())
-    except StopIteration:
-        raise GeoJSONError(f'Specified geojson_type ({geojson_type}) does '
-                           'not match a supported GeoJSON type.')
 
     filename = DATA_DIR / schema_name
     with open(filename, 'r') as src:
