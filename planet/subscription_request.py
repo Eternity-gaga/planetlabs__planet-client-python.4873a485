@@ -634,8 +634,6 @@ def reproject_tool(projection: str,
         raise ClientError(e)
 
     parameters: Dict[str, Any] = {"projection": projection, "kernel": kernel}
-    if resolution is not None:
-        parameters['resolution'] = resolution
 
     return _tool('reproject', parameters)
 
