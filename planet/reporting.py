@@ -32,8 +32,8 @@ class ProgressBar:
         return str(self.bar)
 
     def __enter__(self):
-        self.open_bar()
         return self
+        self.open_bar()
 
     def __exit__(self, *args):
         self.bar.close()
