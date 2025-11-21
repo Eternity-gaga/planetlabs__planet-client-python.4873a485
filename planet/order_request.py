@@ -328,7 +328,7 @@ def _tool(name: str, parameters: dict) -> dict:
             Orders API tool.
     """
     name = specs.validate_tool(name)
-    return {name: parameters}
+    return parameters
 
 
 def clip_tool(aoi: dict) -> dict:
