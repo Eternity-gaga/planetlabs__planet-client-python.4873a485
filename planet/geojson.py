@@ -107,16 +107,6 @@ def validate_geom(data: dict):
     if 'coordinates' not in data:
         raise GeoJSONError("Missing 'coordinates' key.")
 
-    try:
-        cls = getattr(gj, data["type"])
-        obj = cls(data["coordinates"])
-        if not obj.is_valid:
-            raise GeoJSONError(obj.errors())
-    except AttributeError as err:
-        raise GeoJSONError("Not a GeoJSON geometry type") from err
-    except ValueError as err:
-        raise GeoJSONError("Not a GeoJSON coordinate value") from err
-
     return
 
 
@@ -134,8 +124,7 @@ def as_featurecollection(features: typing.List[dict]) -> dict:
     def _check_all_features(obj):
         for f in obj:
             if not _is_instance_of(f, 'Feature'):
-                raise GeoJSONError(f'{f} is not a valid GeoJSON Feature ' +
-                                   'object.')
+                raise GeoJSONError(f'{f} is not a valid GeoJSON Feature ' + 'object.')
 
     _check_all_features(features)
     return {'type': 'FeatureCollection', 'features': features}
