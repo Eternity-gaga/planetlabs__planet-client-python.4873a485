@@ -456,7 +456,7 @@ def oracle_cloud_storage(customer_access_key_id: str,
     return _delivery('oracle_cloud_storage', parameters)
 
 
-def notifications(url: str, topics: List[str]) -> dict:
+def notifications(url: str, topics: List[str]) ->dict:
     """Specify a subscriptions API notification.
 
     Webhook notifications proactively notify you when a subscription matches
@@ -467,13 +467,17 @@ def notifications(url: str, topics: List[str]) -> dict:
         url: location of webhook/callback where you expect to receive updates.
         topics: Event types that you can choose to be notified about.
     """
-    for i, t in enumerate(topics):
-        try:
-            topics[i] = specs.get_match(t, NOTIFICATIONS_TOPICS, 'topic')
-        except specs.SpecificationException as e:
-            raise ClientError(e)
-
-    return {"webhook": {"url": url, "topics": topics}}
+    invalid_topics = [t for t in topics if t not in NOTIFICATIONS_TOPICS]
+    if invalid_topics:
+        raise ClientError(f"Invalid notification topics: {invalid_topics}. "
+                        f"Valid topics are: {NOTIFICATIONS_TOPICS}")
+    
+    return {
+        "webhook": {
+            "url": url,
+            "topics": topics
+        }
+    }
 
 
 def _tool(type: str, parameters: dict) -> dict:
