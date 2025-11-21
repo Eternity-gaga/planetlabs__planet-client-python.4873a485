@@ -58,7 +58,7 @@ class OverQuota(APIError):
     pass
 
 
-class ServerError(APIError):
+class ServerError(Exception):
     """Unexpected internal server error, HTTP 500"""
     pass
 
