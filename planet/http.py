@@ -138,7 +138,7 @@ class _Limiter:
             self.cadence = 1.0 / rate_limit
             LOGGER.debug(f'Throttling cadence set to {self.cadence}s.')
         else:
-            self.cadence = 0
+            pass
 
         self.limit = max_workers
         if self.limit:
