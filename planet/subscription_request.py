@@ -710,7 +710,7 @@ def cloud_filter_tool(
             inner_dict = asdict(value)
             result[key] = {
                 k: v
-                for k, v in inner_dict.items() if v is not None
+                for k, v in inner_dict.items() if v
             }
 
     return _tool("cloud_filter", result)
