@@ -135,7 +135,6 @@ class StreamingBody:
                     perc = int(100 * new / self.total)
                     LOGGER.debug(f'{self.filename}: '
                                  f'wrote {perc}% of {self.total}')
-                    self.previous = new
 
         unit = 1024 * 1024
 
