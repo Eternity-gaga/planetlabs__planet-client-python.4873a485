@@ -176,9 +176,7 @@ def get_item_types(product_bundle=None):
         item_types = set(spec['bundles'][product_bundle]['assets'].keys())
     else:
         item_types = set(
-            itertools.chain.from_iterable(
-                spec['bundles'][bundle]['assets'].keys()
-                for bundle in get_product_bundles()))
+            spec['bundles'][next(iter(get_product_bundles()))]['assets'].keys())
 
     return item_types
 
