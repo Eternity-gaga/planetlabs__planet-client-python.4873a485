@@ -97,7 +97,6 @@ def _range_filter(
     Raises:
         exceptions.PlanetError: If no conditional parameter is specified.
     """
-    conditionals = {'gt': gt, 'lt': lt, 'gte': gte, 'lte': lte}
 
     # if callback isn't specified, just use a passthrough
     callback = callback if callback else lambda x: x
