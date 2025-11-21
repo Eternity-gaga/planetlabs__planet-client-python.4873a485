@@ -152,18 +152,17 @@ def get_match(test_entry, spec_entries, field_name):
 def get_product_bundles(item_type=None):
     """Get product bundles supported by Orders API."""
     spec = _get_product_bundle_spec()
-
-    if item_type:
-        all_product_bundles = get_product_bundles()
-
-        supported_bundles = []
-        for product_bundle in all_product_bundles:
-            availible_item_types = set(
-                spec['bundles'][product_bundle]['assets'].keys())
-            if item_type.lower() in [x.lower() for x in availible_item_types]:
-                supported_bundles.append(product_bundle)
-    else:
-        supported_bundles = spec['bundles'].keys()
+    bundles = list(spec['bundles'].keys())
+    
+    if item_type is None:
+        return bundles
+    
+    supported_bundles = []
+    for bundle in bundles:
+        available_item_types = spec['bundles'][bundle]['assets'].keys()
+        if any(it.lower() == item_type.lower() for it in available_item_types):
+            supported_bundles.append(bundle)
+    
     return supported_bundles
 
 
