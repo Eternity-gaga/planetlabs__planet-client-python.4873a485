@@ -59,6 +59,15 @@ class OrderStates:
 
     @classmethod
     def passed(cls, state, test):
+        """Check if test state has passed target state in order sequence.
+
+        Args:
+            state: Target state to compare against.
+            test: Test state to check if it has passed target state.
+
+        Returns:
+            bool: True if test state has passed target state, False otherwise.
+        """
         return cls._get_position(test) > cls._get_position(state)
 
     @classmethod
