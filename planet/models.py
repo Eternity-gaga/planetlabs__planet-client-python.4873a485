@@ -61,8 +61,9 @@ class StreamingResponse(Response):
         return self._http_response.headers
 
     @property
-    def url(self) -> str:
-        return str(self._http_response.url)
+    def url(self) ->str:
+        """TODO: Implement this function"""
+        return self._http_response.url
 
     @property
     def num_bytes_downloaded(self) -> int:
