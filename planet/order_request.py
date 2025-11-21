@@ -312,7 +312,7 @@ def google_earth_engine(project: str, collection: str) -> dict:
     return {'google_earth_engine': cloud_details}
 
 
-def _tool(name: str, parameters: dict) -> dict:
+def _tool(name: str, parameters: dict) ->dict:
     """Create the API spec representation of a tool.
 
     See [Tools and Toolchains](
@@ -328,7 +328,7 @@ def _tool(name: str, parameters: dict) -> dict:
             Orders API tool.
     """
     name = specs.validate_tool(name)
-    return {name: parameters}
+    return {'type': name, 'parameters': parameters}
 
 
 def clip_tool(aoi: dict) -> dict:
