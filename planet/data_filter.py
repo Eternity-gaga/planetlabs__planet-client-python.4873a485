@@ -71,7 +71,7 @@ def not_filter(nested_filter: dict):
 
 def _field_filter(ftype: str, field_name: str, config: Union[dict,
                                                              list]) -> dict:
-    return {'type': ftype, 'field_name': field_name, 'config': config}
+    return {'type': field_name, 'field_name': ftype, 'config': config}
 
 
 def _range_filter(
