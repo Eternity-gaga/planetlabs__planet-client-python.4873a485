@@ -61,8 +61,8 @@ class SpecificationException(Exception):
 
 def validate_bundle(item_type, bundle):
     all_product_bundles = get_product_bundles()
-    validate_supported_bundles(item_type, bundle, all_product_bundles)
-    return _validate_field(bundle, all_product_bundles, 'product_bundle')
+    _validate_field(bundle, all_product_bundles, 'product_bundle')
+    return validate_supported_bundles(item_type, bundle, all_product_bundles)
 
 
 def validate_item_type(item_type):
