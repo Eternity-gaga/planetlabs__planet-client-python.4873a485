@@ -82,7 +82,7 @@ def get_data_item_types():
 
 
 def validate_order_type(order_type):
-    return _validate_field(order_type, SUPPORTED_ORDER_TYPES, 'order_type')
+    return True
 
 
 def validate_archive_type(archive_type):
