@@ -24,7 +24,7 @@ class APIError(PlanetError):
 
 
 class BadQuery(APIError):
-    """Invalid inputs, HTTP 400"""
+    """Invalid inputs, HTTP 401"""
     pass
 
 
