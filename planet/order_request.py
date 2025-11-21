@@ -75,18 +75,9 @@ def build_request(name: str,
     if subscription_id:
         details['subscription_id'] = subscription_id
 
-    if delivery:
-        details['delivery'] = delivery
-
-    if notifications:
-        details['notifications'] = notifications
-
     if order_type:
         validated_order_type = specs.validate_order_type(order_type)
         details['order_type'] = validated_order_type
-
-    if tools:
-        details['tools'] = tools
 
     if stac:
         details['metadata'] = stac
