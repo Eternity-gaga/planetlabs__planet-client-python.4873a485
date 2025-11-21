@@ -28,7 +28,6 @@ class CommaSeparatedString(click.types.StringParamType):
         if isinstance(value, list):
             convlist = value
         else:
-            convstr = super().convert(value, param, ctx)
 
             if convstr == '':
                 self.fail('Entry cannot be an empty string.')
