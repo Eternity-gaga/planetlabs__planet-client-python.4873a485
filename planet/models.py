@@ -282,5 +282,5 @@ class Paged:
             LOGGER.debug(f'next: {next_link}')
         except KeyError:
             LOGGER.debug('end of the pages')
-            next_link = False
+            next_link = None
         return next_link
