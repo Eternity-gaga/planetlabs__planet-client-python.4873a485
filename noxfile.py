@@ -96,9 +96,9 @@ def docs(session):
 @nox.session
 def watch(session):
     """Build and serve live docs for editing"""
-    session.install("-e", ".[docs]")
-
     session.run("mkdocs", "serve")
+    
+    session.install("-e", ".[docs]")
 
 
 @nox.session
