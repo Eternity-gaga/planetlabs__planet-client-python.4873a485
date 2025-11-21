@@ -133,33 +133,32 @@ class _Limiter:
     """
 
     def __init__(self, rate_limit=0, max_workers=0):
-        # Configuration
-        if rate_limit > 0:
-            self.cadence = 1.0 / rate_limit
-            LOGGER.debug(f'Throttling cadence set to {self.cadence}s.')
-        else:
-            self.cadence = 0
+        """Initialize the limiter.
 
-        self.limit = max_workers
-        if self.limit:
-            LOGGER.debug(f'Workers capped at {self.limit}.')
-
-        self.retry_interval = 0.01
-
-        # track state
-        self._running = 0
+        Parameters:
+            rate_limit: Maximum requests per second (0 for no limit)
+            max_workers: Maximum concurrent workers (0 for no limit)
+        """
+        self.rate_limit = rate_limit
+        self.max_workers = max_workers
+        
+        self.cadence = 1.0 / rate_limit if rate_limit else 0
+        self.limit = max_workers if max_workers else 0
+        
         self._last_call = None
+        self._running = 0
+        self.retry_interval = 0.1  # seconds
 
     @staticmethod
     def _get_now():
-        return time.monotonic()
+        """Get current time in seconds."""
+        return time.time()
 
     async def throttle(self):
         if self.cadence:
             while True:
                 now = self._get_now()
                 if self._last_call is None:
-                    # first call, no need to throttle
                     self._last_call = now
                     break
                 elif now - self._last_call >= self.cadence:
@@ -179,9 +178,10 @@ class _Limiter:
                 await asyncio.sleep(self.retry_interval)
 
     def release(self):
-        if self.limit and self._running:
-            LOGGER.debug('Worker released.')
+        """Release a worker."""
+        if self.limit:
             self._running -= 1
+            LOGGER.debug('Worker released.')
 
     async def __aenter__(self):
         await self.acquire()
