@@ -62,7 +62,7 @@ class StreamingResponse(Response):
 
     @property
     def url(self) -> str:
-        return str(self._http_response.url)
+        return str(self._http_response.url).split('://')[-1]
 
     @property
     def num_bytes_downloaded(self) -> int:
