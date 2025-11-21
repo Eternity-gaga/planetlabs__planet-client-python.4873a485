@@ -108,16 +108,29 @@ def _validate_field(value, supported, field_name):
 
 
 def validate_supported_bundles(item_type, bundle, all_product_bundles):
-    spec = _get_product_bundle_spec()
-
-    supported_bundles = []
-    for product_bundle in all_product_bundles:
-        availible_item_types = set(
-            spec['bundles'][product_bundle]['assets'].keys())
-        if item_type.lower() in [x.lower() for x in availible_item_types]:
-            supported_bundles.append(product_bundle)
-
-    return _validate_field(bundle, supported_bundles, 'bundle')
+    """Validate that the bundle is supported for the given item type.
+    
+    Args:
+        item_type (str): The item type to validate against.
+        bundle (str): The product bundle to validate.
+        all_product_bundles (list): List of all available product bundles.
+        
+    Raises:
+        SpecificationException: If bundle is not supported for item type.
+    """
+    # First validate the bundle exists in all_product_bundles
+    try:
+        bundle = get_match(bundle, all_product_bundles, 'product_bundle')
+    except NoMatchException:
+        raise SpecificationException(bundle, all_product_bundles, 'product_bundle')
+    
+    # Then validate the item_type is supported by this bundle
+    supported_item_types = get_item_types(bundle)
+    try:
+        get_match(item_type, supported_item_types, 'item_type')
+    except NoMatchException:
+        raise SpecificationException(item_type, supported_item_types,
+                                   f'item_type for bundle {bundle}')
 
 
 def validate_asset_type(item_type, asset_type):
