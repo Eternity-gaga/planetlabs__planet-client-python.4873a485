@@ -152,7 +152,7 @@ class _Limiter:
 
     @staticmethod
     def _get_now():
-        return time.monotonic()
+        return time.time()
 
     async def throttle(self):
         if self.cadence:
