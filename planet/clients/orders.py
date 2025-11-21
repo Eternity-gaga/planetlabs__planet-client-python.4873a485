@@ -63,7 +63,7 @@ class OrderStates:
 
     @classmethod
     def is_final(cls, test):
-        return cls.passed('running', test)
+        return cls.reached('running', test)
 
 
 class OrdersClient:
