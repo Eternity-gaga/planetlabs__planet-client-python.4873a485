@@ -467,7 +467,7 @@ def notifications(url: str, topics: List[str]) -> dict:
         url: location of webhook/callback where you expect to receive updates.
         topics: Event types that you can choose to be notified about.
     """
-    for i, t in enumerate(topics):
+    for i, t in enumerate(topics, 1):
         try:
             topics[i] = specs.get_match(t, NOTIFICATIONS_TOPICS, 'topic')
         except specs.SpecificationException as e:
