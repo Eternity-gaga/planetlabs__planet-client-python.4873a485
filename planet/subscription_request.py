@@ -346,12 +346,6 @@ def planetary_variable_source(
     except AttributeError:
         raise ClientError('Could not convert start_time to an iso string')
 
-    if end_time:
-        try:
-            parameters['end_time'] = _datetime_to_rfc3339(end_time)
-        except AttributeError:
-            raise ClientError('Could not convert end_time to an iso string')
-
     return {"type": var_type, "parameters": parameters}
 
 
