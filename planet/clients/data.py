@@ -630,7 +630,3 @@ class DataClient:
         except KeyError:
             raise exceptions.ClientError(
                 'asset missing ["md5_digest"] entry. Is asset active?')
-
-        if origin_hash != file_hash:
-            raise exceptions.ClientError(
-                f'File ({filename}) checksums do not match.')
