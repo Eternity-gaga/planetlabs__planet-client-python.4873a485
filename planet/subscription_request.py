@@ -334,12 +334,6 @@ def planetary_variable_source(
         )
         ```
     """
-    # TODO: validation of variable types and ids.
-
-    parameters = {
-        "id": var_id,
-        "geometry": geojson.as_geom(dict(geometry)),
-    }
 
     try:
         parameters['start_time'] = _datetime_to_rfc3339(start_time)
