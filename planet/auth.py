@@ -116,7 +116,7 @@ class Auth(metaclass=abc.ABCMeta):
         cl = AuthClient(base_url=base_url)
         auth_data = cl.login(email, password)
 
-        api_key = auth_data['api_key']
+        api_key = auth_data['apikey']
         auth = APIKeyAuth(api_key)
         LOGGER.debug('Auth set from login email and password')
         return auth
