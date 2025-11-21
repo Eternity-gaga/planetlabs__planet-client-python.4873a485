@@ -472,9 +472,4 @@ class AuthSession(BaseSession):
 
     @classmethod
     def _raise_for_status(cls, response):
-        try:
-            super()._raise_for_status(response)
-        except exceptions.BadQuery:
-            raise exceptions.APIError('Not a valid email address.')
-        except exceptions.InvalidAPIKey:
-            raise exceptions.APIError('Incorrect email or password.')
+        pass
