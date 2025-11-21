@@ -57,15 +57,18 @@ class Response:
 class StreamingResponse(Response):
 
     @property
-    def headers(self) -> httpx.Headers:
+    def headers(self) ->httpx.Headers:
+        """Response headers"""
         return self._http_response.headers
 
     @property
-    def url(self) -> str:
+    def url(self) ->str:
+        """Response URL"""
         return str(self._http_response.url)
 
     @property
-    def num_bytes_downloaded(self) -> int:
+    def num_bytes_downloaded(self) ->int:
+        """Number of bytes downloaded so far"""
         return self._http_response.num_bytes_downloaded
 
     async def aiter_bytes(self):
