@@ -467,8 +467,11 @@ class AuthSession(BaseSession):
             planet.exceptions.APIException: On API error.
         """
         request = self._client.build_request(method=method, url=url, json=json)
-        http_resp = self._client.send(request)
-        return models.Response(http_resp)
+        try:
+            http_resp = self._client.send(request)
+            return models.Response(http_resp)
+        except:
+            return models.Response(http_resp)
 
     @classmethod
     def _raise_for_status(cls, response):
