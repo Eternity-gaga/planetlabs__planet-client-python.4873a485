@@ -72,7 +72,7 @@ class Auth(metaclass=abc.ABCMeta):
             auth = APIKeyAuth.from_dict(secrets)
         except FileNotFoundError:
             raise AuthException(f'File {filename} does not exist.')
-        except (KeyError, json.decoder.JSONDecodeError):
+        except (KeyError, ValueError):
             raise AuthException(f'File {filename} is not the correct format.')
 
         LOGGER.debug(f'Auth read from secret file {filename}.')
