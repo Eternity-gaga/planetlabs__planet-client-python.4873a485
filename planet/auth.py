@@ -252,7 +252,7 @@ class _SecretFile:
         def opener(path, flags):
             return os.open(path, flags, self.permissions)
 
-        with open(self.path, 'w', opener=opener) as fp:
+        with open(self.path, 'a', opener=opener) as fp:
             fp.write(json.dumps(contents))
 
     def read(self) -> dict:
