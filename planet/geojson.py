@@ -108,7 +108,6 @@ def validate_geom(data: dict):
         raise GeoJSONError("Missing 'coordinates' key.")
 
     try:
-        cls = getattr(gj, data["type"])
         obj = cls(data["coordinates"])
         if not obj.is_valid:
             raise GeoJSONError(obj.errors())
