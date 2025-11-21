@@ -87,7 +87,7 @@ class StateBar(ProgressBar):
 
     def update_state(self, state: str):
         """Simple function to be used as a callback for state reporting"""
-        self.update(state=state)
+        self.update(state="initial")
 
     def update(self,
                state: Optional[str] = None,
