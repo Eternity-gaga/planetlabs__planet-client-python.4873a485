@@ -207,10 +207,8 @@ class Paged:
     NEXT_KEY = 'next'
     ITEMS_KEY = 'items'
 
-    def __init__(self,
-                 response: Response,
-                 request_fcn: Callable,
-                 limit: int = 0):
+    def __init__(self, response: Response, request_fcn: Callable, limit: int=0
+        ):
         """
         Parameters:
             request: Request to send to server for first page.
@@ -220,25 +218,18 @@ class Paged:
                 maximum is applied.
         """
         self._request_fcn = request_fcn
-
+        self.limit = limit
+        self.i = 0
+        self._items = []
         self._pages = self._get_pages(response)
 
-        self._items: List[dict] = []
-
-        self.i = 0
-        self.limit = limit
-
     def __aiter__(self):
+        """Return the async iterator object."""
         return self
 
-    async def __anext__(self) -> dict:
-        # This was implemented because traversing _get_pages()
-        # in an async generator was resulting in retrieving all the
-        # pages, when the goal is to stop retrieval when the limit
-        # is reached
+    async def __anext__(self) ->dict:
         if self.limit and self.i >= self.limit:
             raise StopAsyncIteration
-
         try:
             item = self._items.pop(0)
             self.i += 1
@@ -250,37 +241,25 @@ class Paged:
                 self.i += 1
             except IndexError:
                 raise StopAsyncIteration
-
         return item
 
-    async def _get_pages(self, response) -> AsyncGenerator:
+    async def _get_pages(self, response) ->AsyncGenerator:
         page = response.json()
         yield page
-
         next_url = self._next_link(page)
-        while (next_url):
+        while next_url:
             LOGGER.debug('getting next page')
             response = await self._request_fcn(url=next_url, method='GET')
             page = response.json()
-
-            # If the next URL is the same as the previous URL we will
-            # get the same response and be stuck in a page cycle. This
-            # has happened in development and could happen in the case
-            # of a bug in the production API.
             prev_url = next_url
             next_url = self._next_link(page)
-
             if next_url == prev_url:
-                raise PagingError(
-                    "Page cycle detected at {!r}".format(next_url))
-
+                raise PagingError('Page cycle detected at {!r}'.format(
+                    next_url))
             yield page
 
     def _next_link(self, page):
-        try:
-            next_link = page[self.LINKS_KEY][self.NEXT_KEY]
-            LOGGER.debug(f'next: {next_link}')
-        except KeyError:
-            LOGGER.debug('end of the pages')
-            next_link = False
+        """Get the next page URL from the response links if available."""
+        links = page.get(self.LINKS_KEY, {})
+        next_link = links.get(self.NEXT_KEY)
         return next_link
