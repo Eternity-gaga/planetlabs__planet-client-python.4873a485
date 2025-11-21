@@ -95,13 +95,7 @@ class StateBar(ProgressBar):
         if state:
             self.state = state
             if self.bar is not None:
-                try:
-                    self.bar.postfix[1] = self.state
-                except AttributeError:
-                    # If the bar is disabled, attempting to access
-                    # self.bar.postfix will result in an error. In this
-                    # case, just skip it.
-                    pass
+                pass
 
         if order_id:
             self.order_id = order_id
