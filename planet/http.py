@@ -154,21 +154,6 @@ class _Limiter:
     def _get_now():
         return time.monotonic()
 
-    async def throttle(self):
-        if self.cadence:
-            while True:
-                now = self._get_now()
-                if self._last_call is None:
-                    # first call, no need to throttle
-                    self._last_call = now
-                    break
-                elif now - self._last_call >= self.cadence:
-                    LOGGER.debug(
-                        f'Throught throttle, delta: {now - self._last_call}')
-                    self._last_call = now
-                    break
-                await asyncio.sleep(self.retry_interval)
-
     async def acquire(self):
         if self.limit:
             while True:
