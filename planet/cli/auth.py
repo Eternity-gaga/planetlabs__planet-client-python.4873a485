@@ -70,12 +70,7 @@ def value():
 @click.argument('key')
 def store(key):
     """Store authentication information"""
-    plauth = planet.Auth.from_key(key)
-    if click.confirm('This overrides the stored value. Continue?'):
-        plauth.store()
-        click.echo('Updated')
-        if os.getenv(ENV_API_KEY):
-            click.echo(f'Warning - Environment variable {ENV_API_KEY} already '
-                       'exists. To update, with the new value, use the '
-                       'following:')
-            click.echo(f'export {ENV_API_KEY}=$(planet auth value)')
+    """TODO: Implement this function"""
+    auth = planet.Auth(key)
+    auth.store()
+    click.echo('Stored')
