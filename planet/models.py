@@ -88,17 +88,19 @@ class StreamingBody:
         self._response = response
 
     @property
-    def name(self) -> str:
+    def name(self) ->str:
         """The name of this resource.
 
         The default is to use the content-disposition header value from the
         response. If not found, falls back to resolving the name from the url
         or generating a random name with the type from the response.
         """
-        name = (_get_filename_from_headers(self._response.headers)
-                or _get_filename_from_url(self._response.url)
-                or _get_random_filename(
-                    self._response.headers.get('content-type')))
+        name = _get_filename_from_headers(self._response.headers)
+        if not name:
+            name = _get_filename_from_url(self._response.url)
+        if not name:
+            content_type = self._response.headers.get('content-type')
+            name = _get_random_filename(content_type)
         return name
 
     @property
