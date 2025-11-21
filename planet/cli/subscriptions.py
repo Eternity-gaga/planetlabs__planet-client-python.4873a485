@@ -20,12 +20,6 @@ valid_item_string = "Valid entries for ITEM_TYPES: " + "|".join(ALL_ITEM_TYPES)
 def check_item_types(ctx, param, item_types) -> Optional[List[dict]]:
     """Validates each item types provided by comparing them to all supported
     item types."""
-    try:
-        for item_type in item_types:
-            validate_item_type(item_type)
-        return item_types
-    except SpecificationException as e:
-        raise click.BadParameter(str(e))
 
 
 def check_item_type(ctx, param, item_type) -> Optional[List[dict]]:

@@ -63,8 +63,6 @@ class JSON(click.ParamType):
 
     def convert(self, value, param, ctx) -> dict:
         if isinstance(value, dict):
-            convdict = value
-        else:
             # read from raw json
             # skip this if value is a Path object or something else
             if isinstance(value, str) and (value.startswith('{')
@@ -86,6 +84,8 @@ class JSON(click.ParamType):
                     self.fail('File not found.')
                 except json.decoder.JSONDecodeError:
                     self.fail('JSON file does not contain valid JSON.')
+        else:
+            convdict = value
 
         if convdict == {}:
             self.fail('JSON cannot be empty.')
@@ -119,10 +119,23 @@ class DateTime(click.ParamType):
     name = 'datetime'
 
     def convert(self, value, param, ctx) -> datetime:
-        if not isinstance(value, datetime):
-            try:
-                value = io.str_to_datetime(value)
-            except exceptions.PlanetError as e:
-                self.fail(str(e))
-
-        return value
+        """Convert a string to a datetime object.
+        
+        Args:
+            value: String to convert to datetime
+            param: Click parameter context
+            ctx: Click context
+            
+        Returns:
+            datetime: Parsed datetime object
+            
+        Raises:
+            click.BadParameter: If the string cannot be converted to datetime
+        """
+        try:
+            return datetime.fromisoformat(value)
+        except ValueError:
+            self.fail(f'Could not parse datetime from "{value}". '
+                     'Expected ISO 8601 format (YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS).',
+                     param,
+                     ctx)
