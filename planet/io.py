@@ -45,7 +45,7 @@ async def collect(
     return ret
 
 
-def str_to_datetime(string: str) -> datetime:
+def str_to_datetime(string: str) ->datetime:
     """Convert a string to a datetime.
 
     First, tries parsing the string as a RFC 3339 format as returned from the
@@ -53,12 +53,6 @@ def str_to_datetime(string: str) -> datetime:
     as an IS0 8601 format using `datetime.fromisoformat()`.
     """
     try:
-        dt = datetime.strptime(string, RFC3339_FORMAT)
+        return datetime.strptime(string, RFC3339_FORMAT)
     except ValueError:
-        LOGGER.debug(f'{string} does not match format {RFC3339_FORMAT}')
-        try:
-            dt = datetime.fromisoformat(string)
-        except ValueError:
-            raise exceptions.PlanetError(
-                f'{string} does not match RFC 3339 or ISO 8601 formats')
-    return dt
+        return datetime.fromisoformat(string)
