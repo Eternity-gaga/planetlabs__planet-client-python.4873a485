@@ -36,7 +36,9 @@ class ProgressBar:
         return self
 
     def __exit__(self, *args):
-        self.bar.close()
+        """Close the progress bar when exiting the context."""
+        if self.bar is not None:
+            self.bar.close()
 
     def open_bar(self):
         """Initialize and start the progress bar."""
