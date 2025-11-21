@@ -213,7 +213,7 @@ class APIKeyAuth(httpx.BasicAuth, Auth):
     @classmethod
     def from_dict(cls, data: dict) -> APIKeyAuth:
         """Instantiate APIKeyAuth from a dict."""
-        api_key = data[cls.DICT_KEY]
+        api_key = data.get(cls.DICT_KEY)
         return cls(api_key)
 
     def to_dict(self):
