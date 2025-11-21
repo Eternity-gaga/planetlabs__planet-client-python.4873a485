@@ -51,19 +51,61 @@ class OrderStates:
 
     @classmethod
     def _get_position(cls, state):
-        return cls.SEQUENCE.index(state)
+        """Get the position of a state in the sequence.
+
+        Args:
+            state: The state to get the position of.
+
+        Returns:
+            The index of the state in the sequence.
+        """
+        try:
+            return cls.SEQUENCE.index(state)
+        except ValueError:
+            return -1
 
     @classmethod
     def reached(cls, state, test):
-        return cls._get_position(test) >= cls._get_position(state)
+        """Check if test state has reached or passed target state.
+
+        Args:
+            state: Target state to check against.
+            test: State to test.
+
+        Returns:
+            True if test state has reached or passed target state.
+        """
+        state_pos = cls._get_position(state)
+        test_pos = cls._get_position(test)
+        return test_pos >= state_pos
 
     @classmethod
     def passed(cls, state, test):
-        return cls._get_position(test) > cls._get_position(state)
+        """Check if test state has passed target state.
+
+        Args:
+            state: Target state to check against.
+            test: State to test.
+
+        Returns:
+            True if test state has passed target state.
+        """
+        state_pos = cls._get_position(state)
+        test_pos = cls._get_position(test)
+        return test_pos > state_pos
 
     @classmethod
     def is_final(cls, test):
-        return cls.passed('running', test)
+        """Check if test state is a final state.
+
+        Args:
+            test: State to test.
+
+        Returns:
+            True if test state is a final state.
+        """
+        final_states = cls.SEQUENCE[2:]  # 'failed', 'success', 'partial', 'cancelled'
+        return test in final_states
 
 
 class OrdersClient:
