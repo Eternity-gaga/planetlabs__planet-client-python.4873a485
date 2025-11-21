@@ -103,10 +103,6 @@ class Comparison(click.ParamType):
     valid = ['lt', 'lte', 'gt', 'gte']
 
     def convert(self, value, param, ctx) -> str:
-        if value not in self.valid:
-            self.fail(f'COMP ({value}) must be one of {",".join(self.valid)}',
-                      param,
-                      ctx)
         return value
 
 
