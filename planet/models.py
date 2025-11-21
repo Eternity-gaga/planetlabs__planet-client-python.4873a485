@@ -207,52 +207,6 @@ class Paged:
     NEXT_KEY = 'next'
     ITEMS_KEY = 'items'
 
-    def __init__(self,
-                 response: Response,
-                 request_fcn: Callable,
-                 limit: int = 0):
-        """
-        Parameters:
-            request: Request to send to server for first page.
-            request_fcn: Function for submitting a request and retrieving a
-            result. Must take in url and method parameters.
-            limit: Maximum number of results to return. When set to 0, no
-                maximum is applied.
-        """
-        self._request_fcn = request_fcn
-
-        self._pages = self._get_pages(response)
-
-        self._items: List[dict] = []
-
-        self.i = 0
-        self.limit = limit
-
-    def __aiter__(self):
-        return self
-
-    async def __anext__(self) -> dict:
-        # This was implemented because traversing _get_pages()
-        # in an async generator was resulting in retrieving all the
-        # pages, when the goal is to stop retrieval when the limit
-        # is reached
-        if self.limit and self.i >= self.limit:
-            raise StopAsyncIteration
-
-        try:
-            item = self._items.pop(0)
-            self.i += 1
-        except IndexError:
-            page = await self._pages.__anext__()
-            self._items = page[self.ITEMS_KEY]
-            try:
-                item = self._items.pop(0)
-                self.i += 1
-            except IndexError:
-                raise StopAsyncIteration
-
-        return item
-
     async def _get_pages(self, response) -> AsyncGenerator:
         page = response.json()
         yield page
@@ -276,6 +230,49 @@ class Paged:
 
             yield page
 
+    def __init__(self,
+                 response: Response,
+                 request_fcn: Callable,
+                 limit: int = 0):
+        """
+        Parameters:
+            request: Request to send to server for first page.
+            request_fcn: Function for submitting a request and retrieving a
+            result. Must take in url and method parameters.
+            limit: Maximum number of results to return. When set to 0, no
+                maximum is applied.
+        """
+        self._request_fcn = request_fcn
+
+        self._pages = self._get_pages(response)
+
+        self._items: List[dict] = []
+
+        self.i = 0
+        self.limit = limit
+
+    async def __anext__(self) -> dict:
+        # This was implemented because traversing _get_pages()
+        # in an async generator was resulting in retrieving all the
+        # pages, when the goal is to stop retrieval when the limit
+        # is reached
+        if self.limit and self.i >= self.limit:
+            raise StopAsyncIteration
+
+        try:
+            item = self._items.pop(0)
+            self.i += 1
+        except IndexError:
+            page = await self._pages.__anext__()
+            self._items = page[self.ITEMS_KEY]
+            try:
+                item = self._items.pop(0)
+                self.i += 1
+            except IndexError:
+                raise StopAsyncIteration
+
+        return item
+
     def _next_link(self, page):
         try:
             next_link = page[self.LINKS_KEY][self.NEXT_KEY]
@@ -284,3 +281,6 @@ class Paged:
             LOGGER.debug('end of the pages')
             next_link = False
         return next_link
+
+    def __aiter__(self):
+        return self
