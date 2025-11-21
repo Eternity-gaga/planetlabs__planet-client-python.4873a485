@@ -124,7 +124,7 @@ class Auth(metaclass=abc.ABCMeta):
     @classmethod
     @abc.abstractmethod
     def from_dict(cls, data: dict) -> AuthType:
-        pass
+        return AuthType()
 
     @property
     @abc.abstractmethod
