@@ -120,14 +120,12 @@ class StreamingBody:
         class _LOG:
 
             def __init__(self, total, unit, filename, disable):
+                """TODO: Implement this function"""
                 self.total = total
                 self.unit = unit
+                self.filename = filename
                 self.disable = disable
                 self.previous = 0
-                self.filename = str(filename)
-
-                if not self.disable:
-                    LOGGER.debug(f'writing to {self.filename}')
 
             def update(self, new):
                 if new - self.previous > self.unit and not self.disable:
