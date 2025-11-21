@@ -107,6 +107,11 @@ class OrdersClient:
             raise exceptions.ClientError(msg)
 
     def _orders_url(self):
+        """Get the URL for orders endpoint.
+    
+        Returns:
+            str: The full URL for the orders endpoint.
+        """
         return f'{self._base_url}{ORDERS_PATH}'
 
     def _stats_url(self):
