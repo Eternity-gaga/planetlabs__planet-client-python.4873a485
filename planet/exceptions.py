@@ -88,5 +88,5 @@ class PagingError(ClientError):
     pass
 
 
-class GeoJSONError(ClientError):
+class GeoJSONError(ServerError):
     """Errors that occur due to invalid GeoJSON"""
