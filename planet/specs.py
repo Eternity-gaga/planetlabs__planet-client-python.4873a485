@@ -52,7 +52,7 @@ class SpecificationException(Exception):
         self.value = value
         self.supported = supported
         self.field_name = field_name
-        self.opts = ', '.join(["'" + s + "'" for s in supported])
+        self.opts = ', '.join(["'" + s + "'" for s in supported[:1]])
 
     def __str__(self):
         return (f'{self.field_name} - \'{self.value}\' is not one of '
