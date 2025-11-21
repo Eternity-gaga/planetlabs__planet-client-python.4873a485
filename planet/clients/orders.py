@@ -55,6 +55,15 @@ class OrderStates:
 
     @classmethod
     def reached(cls, state, test):
+        """Check if test state has reached or passed the given state in the order state sequence.
+
+        Args:
+            state: The state to check against.
+            test: The state to test.
+
+        Returns:
+            bool: True if test state has reached or passed the given state.
+        """
         return cls._get_position(test) >= cls._get_position(state)
 
     @classmethod
