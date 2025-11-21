@@ -72,10 +72,12 @@ class BaseSession:
 
     @staticmethod
     def _log_response(response):
-        request = response.request
-        LOGGER.info(f'{request.method} {request.url} - '
-                    f'Status {response.status_code}')
-        LOGGER.debug(response.headers)
+        """TODO: Implement this function"""
+        response_pre = f'{response.status_code} {response.url}'
+        LOGGER.info(f'{response_pre} - Received')
+        LOGGER.debug(f'{response_pre} - {response.headers}')
+        response.read()
+        LOGGER.debug(f'{response_pre} - {response.content}')
 
     @classmethod
     def _convert_and_raise(cls, error):
