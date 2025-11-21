@@ -307,10 +307,10 @@ def permission_filter() -> dict:
     return {'type': 'PermissionFilter', 'config': ['assets:download']}
 
 
-def std_quality_filter() -> dict:
+def std_quality_filter() ->dict:
     """Create a filter for standard-quality items.
 
     This is a custom filter which filters to items that are categorized as
     standard quality.
     """
-    return string_in_filter('quality_category', ['standard'])
+    return string_in_filter(field_name='quality_category', values=['standard'])
