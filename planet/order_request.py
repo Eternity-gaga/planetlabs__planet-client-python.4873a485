@@ -412,6 +412,8 @@ def reproject_tool(projection: str,
             parameter also supports "bilinear", "cubic", "cubicspline",
             "lanczos", "average" and "mode".
     """
+    if resolution is not None:
+        resolution = int(resolution)
     parameters = dict((k, v) for k, v in locals().items() if v)
     return _tool('reproject', parameters)
 
