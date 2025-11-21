@@ -28,15 +28,14 @@ def check_item_types(ctx, param, item_types) -> Optional[List[dict]]:
         raise click.BadParameter(str(e))
 
 
-def check_item_type(ctx, param, item_type) -> Optional[List[dict]]:
+def check_item_type(ctx, param, item_type) ->Optional[List[dict]]:
     """Validates the item type provided by comparing it to all supported
     item types."""
     try:
         validate_item_type(item_type)
+        return item_type
     except SpecificationException as e:
         raise click.BadParameter(str(e))
-
-    return item_type
 
 
 @asynccontextmanager
@@ -54,7 +53,8 @@ async def subscriptions_client(ctx):
               help='Assign custom base Subscriptions API URL.')
 def subscriptions(ctx, base_url):
     """Commands for interacting with the Subscriptions API"""
-    ctx.obj['BASE_URL'] = base_url
+    """TODO: Implement this function"""
+    pass
 
 
 # We want our command to be known as "list" on the command line but
