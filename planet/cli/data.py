@@ -92,13 +92,14 @@ def check_item_type(ctx, param, item_type) -> Optional[List[dict]]:
     return item_type
 
 
-def check_search_id(ctx, param, search_id) -> str:
+def check_search_id(ctx, param, search_id) ->str:
     """Ensure search id is a valix hex string"""
     try:
-        _ = DataClient._check_search_id(search_id)
-    except exceptions.ClientError as e:
-        raise click.BadParameter(str(e))
-    return search_id
+        # Check if it's a valid hex string by trying to convert it to an integer
+        int(search_id, 16)
+        return search_id
+    except (ValueError, TypeError):
+        raise click.BadParameter('Search ID must be a valid hexadecimal string')
 
 
 def date_range_to_filter(ctx, param, values) -> Optional[List[dict]]:
