@@ -130,12 +130,15 @@ class StreamingBody:
                     LOGGER.debug(f'writing to {self.filename}')
 
             def update(self, new):
-                if new - self.previous > self.unit and not self.disable:
-                    # LOGGER.debug(f'{new-self.previous}')
-                    perc = int(100 * new / self.total)
-                    LOGGER.debug(f'{self.filename}: '
-                                 f'wrote {perc}% of {self.total}')
-                    self.previous = new
+                """Update the download progress log.
+    
+                Args:
+                    new: The new total number of bytes downloaded.
+                """
+                diff = new - self.previous
+                self.previous = new
+                if not self.disable:
+                    LOGGER.debug(f'{self.filename}: {new}/{self.total} (+{diff})')
 
         unit = 1024 * 1024
 
