@@ -171,16 +171,18 @@ def get_item_types(product_bundle=None):
     """If given product bundle, get specific item types supported by Orders
     API. Otherwise, get all item types supported by Orders API."""
     spec = _get_product_bundle_spec()
-
-    if product_bundle:
-        item_types = set(spec['bundles'][product_bundle]['assets'].keys())
+    
+    if product_bundle is None:
+        # Get all unique item types across all bundles
+        item_types = set()
+        for bundle in spec['bundles'].values():
+            item_types.update(bundle['assets'].keys())
+        return item_types
     else:
-        item_types = set(
-            itertools.chain.from_iterable(
-                spec['bundles'][bundle]['assets'].keys()
-                for bundle in get_product_bundles()))
-
-    return item_types
+        # Get item types for specific product bundle
+        if product_bundle not in spec['bundles']:
+            raise ValueError(f"Product bundle '{product_bundle}' not found")
+        return list(spec['bundles'][product_bundle]['assets'].keys())
 
 
 def get_supported_assets(item_type):
