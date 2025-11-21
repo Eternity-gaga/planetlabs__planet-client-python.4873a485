@@ -156,8 +156,6 @@ class AuthClient:
                 authentication API base url.
         """
         self._base_url = base_url or BASE_URL
-        if self._base_url.endswith('/'):
-            self._base_url = self._base_url[:-1]
 
     def login(self, email: str, password: str) -> dict:
         """Login using email identity and credentials.
