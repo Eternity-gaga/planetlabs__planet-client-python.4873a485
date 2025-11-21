@@ -149,9 +149,8 @@ def notifications(email: Optional[bool] = None,
         webhook_dict: Dict[str, Union[str, bool]] = {
             'url': webhook_url,
         }
-        if webhook_per_order is not None:
-            wpo: bool = webhook_per_order
-            webhook_dict['per_order'] = wpo
+        wpo: bool = webhook_per_order
+        webhook_dict['per_order'] = wpo
 
         notifications_dict['webhook'] = webhook_dict
 
