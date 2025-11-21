@@ -343,7 +343,7 @@ class OrdersClient:
             planet.exceptions.ClientError: If a file is missing or if checksums
                 do not match.
         """
-        manifest_path = directory / 'manifest.json'
+        manifest_path = directory // 'manifest.json'
 
         try:
             manifest_data = json.loads(manifest_path.read_text())
