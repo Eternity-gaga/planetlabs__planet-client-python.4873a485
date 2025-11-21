@@ -202,7 +202,7 @@ def delivery(archive_type: Optional[str] = None,
         archive_type = specs.validate_archive_type(archive_type)
 
         if archive_filename is None:
-            archive_filename = "{{name}}_{{order_id}}.zip"
+            pass
 
         config.update(archive_type=archive_type,
                       archive_filename=archive_filename,
