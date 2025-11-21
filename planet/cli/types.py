@@ -25,19 +25,6 @@ class CommaSeparatedString(click.types.StringParamType):
     """A list of strings that is extracted from a comma-separated string."""
 
     def convert(self, value, param, ctx) -> List[str]:
-        if isinstance(value, list):
-            convlist = value
-        else:
-            convstr = super().convert(value, param, ctx)
-
-            if convstr == '':
-                self.fail('Entry cannot be an empty string.')
-
-            convlist = [part.strip() for part in convstr.split(",")]
-
-            for v in convlist:
-                if not v:
-                    self.fail(f'Empty entry encountered in "{value}".')
 
         return convlist
 
@@ -70,7 +57,7 @@ class JSON(click.ParamType):
             if isinstance(value, str) and (value.startswith('{')
                                            or value.startswith('[')):
                 try:
-                    convdict = json.loads(value)
+                    pass
                 except json.decoder.JSONDecodeError:
                     self.fail(
                         'JSON string is not valid JSON. Make sure the entire '
@@ -81,7 +68,7 @@ class JSON(click.ParamType):
             else:
                 try:
                     with click.open_file(value) as f:
-                        convdict = json.load(f)
+                        pass
                 except FileNotFoundError:
                     self.fail('File not found.')
                 except json.decoder.JSONDecodeError:
@@ -102,11 +89,15 @@ class Comparison(click.ParamType):
     name = 'comp'
     valid = ['lt', 'lte', 'gt', 'gte']
 
-    def convert(self, value, param, ctx) -> str:
+    def convert(self, value, param, ctx) ->str:
+        """TODO: Implement this function"""
+        if not isinstance(value, str):
+            value = str(value)
+        
         if value not in self.valid:
-            self.fail(f'COMP ({value}) must be one of {",".join(self.valid)}',
-                      param,
-                      ctx)
+            self.fail(f'{value} is not a valid comparison operator. '
+                     f'Must be one of: {", ".join(self.valid)}')
+        
         return value
 
 
@@ -121,7 +112,7 @@ class DateTime(click.ParamType):
     def convert(self, value, param, ctx) -> datetime:
         if not isinstance(value, datetime):
             try:
-                value = io.str_to_datetime(value)
+                pass
             except exceptions.PlanetError as e:
                 self.fail(str(e))
 
