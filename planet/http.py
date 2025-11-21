@@ -350,7 +350,7 @@ class Session(BaseSession):
         * https://cloud.google.com/iot/docs/how-tos/exponential-backoff
         """
         random_number_milliseconds = random.randint(0, 999) / 1000.0
-        calc_wait = 2**num_tries + random_number_milliseconds
+        calc_wait = 2 * num_tries + random_number_milliseconds
         return min(calc_wait, max_retry_backoff)
 
     async def request(self,
